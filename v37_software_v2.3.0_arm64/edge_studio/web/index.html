@@ -1,0 +1,2588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>V37 Live Edge Studio · 端侧大模型硬件加速全景体验中心</title>
+<style>
+:root {
+  --bg: #080d17;
+  --panel: #10192b;
+  --panel2: #152238;
+  --border: #233554;
+  --text: #e6edf7;
+  --muted: #8ea2c0;
+  --cyan: #22d3ee;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --purple: #a78bfa;
+  --blue: #3b82f6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  background: radial-gradient(circle at 20% 0%, #101e36 0%, var(--bg) 55%);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+header {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(8, 13, 23, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+}
+.topbar {
+  max-width: 1440px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo-badge {
+  background: linear-gradient(135deg, var(--cyan), var(--blue));
+  color: #04101f; font-weight: 800; padding: 5px 10px; border-radius: 8px; font-size: 13px;
+}
+.brand h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.3px; }
+.brand small { color: var(--muted); font-size: 12px; display: block; }
+.live-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; padding: 3px 9px; border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 1.6s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+.hw-strip {
+  max-width: 1440px; margin: 10px auto 0;
+  display: grid; grid-template-columns: repeat(6, minmax(130px, 1fr)); gap: 8px;
+}
+.hw-kpi {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 7px 11px;
+}
+.hw-kpi .lbl { font-size: 11px; color: var(--muted); }
+.hw-kpi .val { font-size: 17px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; }
+.hw-kpi .sub { font-size: 10.8px; color: #9db0ce; }
+
+nav.tabs {
+  max-width: 1440px; margin: 12px auto 0; padding: 0 20px;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+}
+.tab-group { display: flex; flex-wrap: wrap; gap: 7px; }
+button.tab-btn {
+  background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+  padding: 9px 14px; border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 600;
+  transition: all .15s;
+}
+button.tab-btn:hover { color: var(--text); border-color: var(--cyan); }
+button.tab-btn.active {
+  background: linear-gradient(135deg, rgba(34,211,238,0.18), rgba(59,130,246,0.18));
+  color: #fff; border-color: var(--cyan);
+}
+
+main { max-width: 1440px; margin: 14px auto 36px; padding: 0 20px; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+.hero-note {
+  background: linear-gradient(90deg, rgba(34,211,238,0.10), rgba(16,185,129,0.08));
+  border: 1px solid rgba(34,211,238,0.28); border-radius: 10px;
+  padding: 11px 16px; margin-bottom: 14px; font-size: 13.5px; color: #d8e7ff;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 15px;
+}
+.card h2 {
+  font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.badge {
+  font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600;
+  background: rgba(59,130,246,0.16); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35);
+}
+.badge.green { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+.badge.amber { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+.badge.purple { background: rgba(167,139,250,0.16); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.35); }
+.badge.cyan { background: rgba(34,211,238,0.16); color: #67e8f9; border: 1px solid rgba(34,211,238,0.35); }
+.badge.red { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+.action-banner.err { border-color: rgba(239,68,68,0.55); background: rgba(239,68,68,0.12); color: #fecaca; }
+.cfg-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+.cfg-table th, .cfg-table td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; vertical-align: middle; }
+.cfg-table th { color: var(--muted); font-weight: 600; background: #0b1322; }
+.cfg-table tr:hover td { background: rgba(34,211,238,0.05); }
+
+.ctrl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+input[type=text], select, textarea {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 12px; font-size: 13.5px; outline: none;
+}
+input[type=text]:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+button.btn {
+  background: linear-gradient(135deg, var(--cyan), var(--blue));
+  color: #031120; border: none; border-radius: 8px; padding: 9px 16px;
+  font-size: 13.5px; font-weight: 700; cursor: pointer;
+}
+button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+button.btn-sec {
+  background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 12px; font-size: 12.5px; cursor: pointer;
+}
+button.btn-sec:hover { border-color: var(--cyan); color: var(--cyan); }
+button.btn-sec.active-opt { border-color: var(--green); color: #6ee7b7; background: rgba(16,185,129,0.14); }
+
+.duel-banner {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+}
+.duel-stat {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; text-align: center;
+}
+.duel-stat .big { font-size: 24px; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; }
+.duel-stat .cap { font-size: 11.5px; color: var(--muted); }
+
+.stream-box {
+  background: #060a12; border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px; min-height: 150px; max-height: 240px; overflow-y: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; white-space: pre-wrap;
+}
+.metrics-mini {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px;
+}
+.mini-cell { background: var(--bg); border: 1px solid #1b2a44; border-radius: 7px; padding: 6px 8px; }
+.mini-cell .k { font-size: 10.5px; color: var(--muted); }
+.mini-cell .v { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+canvas { width: 100%; height: 170px; background: #060a12; border: 1px solid var(--border); border-radius: 8px; display: block; }
+img.cam-view { width: 100%; border-radius: 8px; border: 1px solid var(--border); background: #05080f; min-height: 210px; object-fit: cover; display: block; }
+.cam-wrap { position: relative; border-radius: 8px; overflow: hidden; background: #05080f; min-height: 210px; }
+.cam-overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 16px; font-size: 13px; color: var(--muted); background: rgba(5, 8, 15, 0.78); pointer-events: none;
+}
+.cam-warn {
+  margin-top: 8px; padding: 7px 10px; border-radius: 7px; font-size: 12px; display: none;
+  background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fcd34d;
+}
+
+.mic-bars { display: flex; align-items: flex-end; gap: 3px; height: 48px; background: #060a12; border: 1px solid var(--border); border-radius: 8px; padding: 6px; }
+.mic-bar { flex: 1; background: linear-gradient(180deg, var(--cyan), var(--blue)); border-radius: 2px; min-height: 3px; transition: height .12s; }
+
+.model-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.model-card {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 13px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.model-card.active { border-color: var(--green); box-shadow: 0 0 0 1px rgba(16,185,129,0.35); }
+pre.codebox {
+  background: #060a12; border: 1px solid var(--border); border-radius: 8px;
+  padding: 11px; font-size: 12px; overflow-x: auto; color: #c7d9f7;
+}
+.cma-banner {
+  max-width: 1400px; margin: 12px auto 0; padding: 10px 16px; border-radius: 10px;
+  background: linear-gradient(90deg, rgba(167,139,250,0.16), rgba(34,211,238,0.12));
+  border: 1px solid rgba(167,139,250,0.45); color: #e9e4ff;
+  display: none; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px;
+}
+
+.action-banner {
+  padding: 9px 12px; border-radius: 8px; font-size: 12.5px; margin-bottom: 10px;
+  background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #a7f3d0;
+}
+.action-banner.warn {
+  background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.45); color: #fde68a;
+}
+
+.bar-row { margin-bottom: 10px; }
+.bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: #cbd5e1; }
+.bar-track { height: 11px; border-radius: 999px; background: #070c16; border: 1px solid #1d2d4a; overflow: hidden; display: flex; }
+.bar-seg-core { background: linear-gradient(90deg, var(--cyan), var(--blue)); height: 100%; }
+.bar-seg-dma { background: var(--purple); height: 100%; }
+.bar-seg-free { background: rgba(16,185,129,0.22); height: 100%; }
+
+.dma-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.dma-port {
+  background: var(--bg); border: 1px solid #223556; border-radius: 8px; padding: 8px 10px; font-size: 12px;
+}
+.dma-port strong { color: var(--cyan); display: block; margin-bottom: 2px; }
+
+.tbl-wrap { overflow-x: auto; }
+table.data-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.data-tbl th, table.data-tbl td {
+  border-bottom: 1px solid #1f304d; padding: 8px 10px; text-align: left; white-space: nowrap;
+}
+table.data-tbl th { color: var(--muted); font-weight: 600; background: #0b1322; }
+table.data-tbl tr:hover td { background: rgba(34,211,238,0.05); }
+
+.track-card { border-top: 3px solid var(--cyan); }
+.track-card.xc { border-top-color: var(--amber); }
+
+details.raw-json { margin-top: 8px; font-size: 12px; color: var(--muted); }
+details.raw-json summary { cursor: pointer; color: #93c5fd; margin-bottom: 6px; }
+
+@media (max-width: 980px) {
+  .hw-strip { grid-template-columns: repeat(2, 1fr); }
+  .grid-2, .grid-3, .duel-banner, .model-grid, .dma-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo-badge">V37 NPU</div>
+      <div>
+        <h1>V37 Live Edge Studio · 端侧大模型硬件加速全景体验中心</h1>
+        <small>全部实时数字直采 KV260 板载 INA260 功率计 / Zynq AMS 温度与供电 / UIO 硬件中断 / 物理外设，零伪造</small>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="live-pill"><span class="dot"></span><span id="hdr-fpga-state">HW LIVE · 4x64PE + 4-DMA</span></span>
+      <span class="badge purple" id="hdr-active-model">模型检测中...</span>
+    </div>
+  </div>
+  <div class="hw-strip">
+    <div class="hw-kpi"><div class="lbl">整板功耗 (边缘 GPU 约 1/6)</div><div class="val" id="k-power">-- W</div><div class="sub" id="k-vi">-- V / -- mA · ≈小夜灯</div></div>
+    <div class="hw-kpi"><div class="lbl">芯片结温 (可无风扇密闭)</div><div class="val" id="k-temp">-- °C</div><div class="sub" id="k-volt">VCCINT -- V · 手摸微温</div></div>
+    <div class="hw-kpi"><div class="lbl">NPU 硬件中断 (解放 CPU)</div><div class="val" id="k-irq" style="color:var(--green)">0 /s</div><div class="sub" id="k-irq-tot">累计 -- 次</div></div>
+    <div class="hw-kpi"><div class="lbl">ARM 主控占用 (视音频不卡)</div><div class="val" id="k-cpu" style="color:var(--amber)">-- %</div><div class="sub" id="k-mem">RAM --/-- MB</div></div>
+    <div class="hw-kpi"><div class="lbl">PWM 散热风扇 (含60s静音)</div><div class="val" id="k-fan">-- %</div><div class="sub" id="k-fan-mode">mode: auto</div></div>
+    <div class="hw-kpi"><div class="lbl">物理 CMA 常驻池 (零拷贝)</div><div class="val" id="k-cma">-- MB</div><div class="sub" id="k-led">模型常驻待命中</div></div>
+  </div>
+</header>
+
+<div id="cma-banner" class="cma-banner">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <span class="dot" style="background:var(--purple);"></span>
+    <span class="badge purple" id="cma-phase-pill">CMA 处理中</span>
+    <strong id="cma-model-name">--</strong>
+    <span id="cma-detail-text">--</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums;">
+    <span id="cma-mb-badge" class="badge">-- MB</span>
+    <span id="cma-elapsed" style="color:var(--cyan);font-weight:700;">已耗时 0.0s</span>
+  </div>
+</div>
+
+<nav class="tabs">
+  <div class="tab-group">
+    <button class="tab-btn active" data-tab="duel" onclick="switchTab('duel', this)">⚡ 1. 断网极速 &amp; 场景实测</button>
+    <button class="tab-btn" data-tab="hetero" onclick="switchTab('hetero', this)">🎥 2. 无风扇低温 &amp; 视觉闭环</button>
+    <button class="tab-btn" data-tab="switch" onclick="switchTab('switch', this)">🔀 3. 免刷机换模型 &amp; ONNX 生态</button>
+    <button class="tab-btn" data-tab="agent" onclick="switchTab('agent', this)">🤖 4. 一句话控硬件 &amp; 30秒接入</button>
+    <button class="tab-btn" data-tab="roadmap" onclick="switchTab('roadmap', this)">🔬 5. 芯片实测资源 &amp; 接口指南</button>
+    <button class="tab-btn" data-tab="config" onclick="switchTab('config', this)">⚙️ 6. 模型驻留与内存配置</button>
+  </div>
+</nav>
+
+<main>
+  <!-- TAB 1: NPU SPEED & DUAL INDUSTRY SCENARIOS -->
+  <section id="tab-duel" class="tab-pane active">
+    <div class="hero-note">
+      <div><strong>为什么不用云端、不买纯 CPU 也能跑？</strong>端侧大模型不是用来背冷门百科的，而是做设备的<strong>本地决策大脑</strong>：全程拔掉外网（零流量费、防泄密），默认点<strong>「🚀 仅 FPGA NPU 推理」</strong>常驻免重载秒出答案；点<strong>「⚔️ NPU vs CPU 同屏对决」</strong>则现场实测普通 CPU 对比加速比。</div>
+      <span class="badge green">100% 离线实机运行</span>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <div class="ctrl-row">
+        <select id="duel-model" onchange="updateDuelModelHint()">
+          <option value="">⏳ 正在同步 CMA 常驻模型列表...</option>
+        </select>
+        <span class="badge green" id="duel-cma-hint">⚡ 检测常驻状态...</span>
+        <select id="duel-max-tokens" title="最大输出长度">
+          <option value="64">64 tokens</option>
+          <option value="128" selected>128 tokens (推荐)</option>
+          <option value="256">256 tokens</option>
+        </select>
+        <input type="text" id="duel-prompt" style="flex:1;min-width:240px;" value="Autonomous patrol robot detects a corridor obstacle at 0.4m with battery at 22%. List 3 concise action steps." />
+        <button class="btn" id="btn-npu-only" onclick="startDuel('npu_only')">🚀 仅 FPGA NPU 推理</button>
+        <button class="btn-sec" id="btn-duel-cmp" style="border-color:var(--amber);color:#fcd34d;" onclick="startDuel('compare')">⚔️ NPU vs CPU 同屏对决</button>
+        <button class="btn-sec" id="btn-duel-stop" style="display:none;border-color:var(--red);color:#fca5a5;" onclick="stopCpuDuel()">⏹️ 提前锁定对比结果</button>
+      </div>
+      <div class="ctrl-row" style="margin-bottom:0;">
+        <span style="font-size:12px;color:var(--cyan);font-weight:700;">🤖 移动机器人场景：</span>
+        <button class="btn-sec" onclick="setDuelPrompt('Autonomous patrol robot detects a corridor obstacle at 0.4m with battery at 22%. List 3 concise action steps.')">🤖 巡检避障返航</button>
+        <button class="btn-sec" onclick="setDuelPrompt('Warehouse sorting arm detects a damaged parcel label on conveyor 2. Give 3 concise handling steps.')">🦾 仓储机械臂分拣</button>
+        <span style="font-size:12px;color:var(--amber);font-weight:700;margin-left:6px;">⚡ 工业电力与防爆场景：</span>
+        <button class="btn-sec" onclick="setDuelPrompt('Offline substation alert: main transformer oil temp reached 82C with light gas alarm. List 3 immediate safety steps.')">⚡ 变电站主变超温排险</button>
+        <button class="btn-sec" onclick="setDuelPrompt('Sealed fanless cabinet alert: methane sensor reached warning level in offline mine zone. Give 3 isolation steps.')">⛏️ 防爆密闭柜离线处置</button>
+      </div>
+    </div>
+
+    <div class="duel-banner">
+      <div class="duel-stat"><div class="cap">实测解码加速比</div><div class="big" id="d-speedup">-- ×</div></div>
+      <div class="duel-stat"><div class="cap">能效比提升 (每焦耳产出词数)</div><div class="big" id="d-eff" style="color:var(--cyan)">-- ×</div></div>
+      <div class="duel-stat"><div class="cap">NPU 期间硬件中断峰值</div><div class="big" id="d-npu-irq" style="color:var(--purple)">-- /s</div></div>
+      <div class="duel-stat"><div class="cap">纯 CPU 期间硬件中断</div><div class="big" id="d-cpu-irq" style="color:var(--muted)">-- /s</div></div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card">
+        <h2>🐢 普通嵌入式芯片：纯 4 核 ARM CPU <span class="badge amber" id="cpu-badge">待命</span></h2>
+        <div class="stream-box" id="cpu-text">点击“NPU vs CPU 同屏对决”后，真实使用纯 ARM CPU 跑参考解码（体现未加 NPU 时主控卡死、几秒一词的痛点）...</div>
+        <div class="metrics-mini">
+          <div class="mini-cell"><div class="k">纯解码速度</div><div class="v" id="c-tps" style="color:var(--amber)">--</div></div>
+          <div class="mini-cell"><div class="k">期间整板功耗</div><div class="v" id="c-w">-- W</div></div>
+          <div class="mini-cell"><div class="k">每度电能效</div><div class="v" id="c-tpj">-- tok/J</div></div>
+          <div class="mini-cell"><div class="k">CPU 平均占满率</div><div class="v" id="c-cpu">-- %</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color: rgba(16,185,129,0.45);">
+        <h2>🚀 搭载 V37 NPU：4-DMA 4x64PE 硬件加速 <span class="badge green" id="npu-badge">待命</span></h2>
+        <div class="stream-box" id="npu-text">点击“仅 FPGA NPU 推理”即可在常驻模型上零等待实时流式输出...</div>
+        <div class="metrics-mini">
+          <div class="mini-cell"><div class="k">纯解码速度</div><div class="v" id="n-tps" style="color:var(--green)">--</div></div>
+          <div class="mini-cell"><div class="k">期间整板功耗</div><div class="v" id="n-w">-- W</div></div>
+          <div class="mini-cell"><div class="k">每度电能效</div><div class="v" id="n-tpj" style="color:var(--cyan)">-- tok/J</div></div>
+          <div class="mini-cell"><div class="k">CPU 平均占用</div><div class="v" id="n-cpu">-- %</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;border-color:rgba(6,182,212,0.45);">
+      <h2>
+        <span>🧠⚡ 一芯双脑：双不同模型物理 CMA 同驻并发推理</span>
+        <span class="badge green" id="dm-status-badge">3 模型常驻就绪 · 0 MB 重载</span>
+      </h2>
+      <div class="action-banner" style="margin-bottom:12px;">
+        <strong>为什么普通端侧芯片不敢同时跑两个模型？</strong>普通边缘盒子内存小、切换模型要重新读盘卡顿好几秒；V37 将多款不同架构、甚至<strong>不同量化位宽（左脑 1.58-bit 三值 ↔ 右脑 4-bit INT4）</strong>的大模型同时驻留 1600 MB 物理 CMA，同一颗 FPGA 在每生成 1 个词之间以 <strong>&lt;5 微秒硬件微码热切</strong>，无需任何重加载，一颗芯片同时当“两颗大脑”实时干活！
+      </div>
+
+      <div class="ctrl-row">
+        <span style="font-size:12px;color:var(--cyan);font-weight:700;">🎯 一键场景预设：</span>
+        <button class="btn-sec active-opt" id="dm-pre-hetero" onclick="applyDualPreset('hetero_race')">🔀 同题异构竞速（2-bit 三值 vs 4-bit INT4）</button>
+        <button class="btn-sec" id="dm-pre-robot" onclick="applyDualPreset('robot_dual')">🤖 机器人双脑协同（左脑避障控制 + 右脑电池热诊断）</button>
+        <button class="btn-sec" id="dm-pre-grid" onclick="applyDualPreset('grid_dual')">⚡ 变电站双脑协同（左脑主变排险 + 右脑离线工单）</button>
+      </div>
+
+      <div class="ctrl-row">
+        <label style="font-size:12px;color:var(--cyan);font-weight:700;">左脑 A：</label>
+        <select id="dual-model-a" onchange="onDualModelChange('a')">
+          <option value="">⏳ 正在同步 CMA 常驻模型列表...</option>
+        </select>
+        <span style="color:var(--muted);font-weight:700;">⇄</span>
+        <label style="font-size:12px;color:var(--purple);font-weight:700;">右脑 B：</label>
+        <select id="dual-model-b" onchange="onDualModelChange('b')">
+          <option value="">⏳ 正在同步 CMA 常驻模型列表...</option>
+        </select>
+        <select id="dual-max-tokens" title="每路最大生成词数">
+          <option value="48">48 tokens / 路</option>
+          <option value="64" selected>64 tokens / 路 (推荐)</option>
+          <option value="96">96 tokens / 路</option>
+        </select>
+        <button class="btn" id="btn-dual-run" onclick="startDualInfer()">🚀 双模型同屏并发推理</button>
+      </div>
+
+      <div class="duel-banner" style="margin-bottom:12px;">
+        <div class="duel-stat"><div class="cap">双模型并发总吞吐</div><div class="big" id="dm-comb-tps">-- 词/s</div></div>
+        <div class="duel-stat"><div class="cap">Token 级微码热切次数</div><div class="big" id="dm-ctx-sw" style="color:var(--cyan)">-- 次</div></div>
+        <div class="duel-stat"><div class="cap">期间 CMA 权重重载</div><div class="big" id="dm-reload" style="color:var(--green)">0 MB</div></div>
+        <div class="duel-stat"><div class="cap">并发整板功耗 / 中断峰值</div><div class="big" id="dm-pwr-irq" style="color:var(--purple)">--</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="padding:12px;border-color:rgba(6,182,212,0.4);">
+          <h2 style="margin-bottom:8px;">
+            <span id="dm-left-title">🧠 左脑 A：Bonsai-1.7B</span>
+            <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="badge cyan" id="dm-left-quant">2-bit 分块三值 (Mode 4)</span>
+              <span class="badge" id="dm-left-badge">待命</span>
+            </span>
+          </h2>
+          <input type="text" id="dual-prompt-a" style="width:100%;margin-bottom:8px;font-size:12.5px;" value="Autonomous patrol robot detects a corridor obstacle at 0.4m with battery at 22%. List 3 concise action steps." />
+          <div class="stream-box" id="dm-left-text" style="min-height:145px;">选择左/右两款不同模型并点击“🚀 双模型同屏并发推理”，两侧将同时逐词并发吐字...</div>
+          <div class="metrics-mini">
+            <div class="mini-cell"><div class="k">单路解码速度</div><div class="v" id="dm-left-tps" style="color:var(--cyan)">--</div></div>
+            <div class="mini-cell"><div class="k">首字延迟</div><div class="v" id="dm-left-ttft">-- ms</div></div>
+            <div class="mini-cell"><div class="k">实时词数</div><div class="v" id="dm-left-toks">0</div></div>
+            <div class="mini-cell"><div class="k">常驻 CMA 权重</div><div class="v" id="dm-left-cma">399.0 MB</div></div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:12px;border-color:rgba(168,85,247,0.4);">
+          <h2 style="margin-bottom:8px;">
+            <span id="dm-right-title">⚡ 右脑 B：Qwen3-0.6B (INT4)</span>
+            <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="badge purple" id="dm-right-quant">4-bit 对称 INT4 (Mode 1)</span>
+              <span class="badge" id="dm-right-badge">待命</span>
+            </span>
+          </h2>
+          <input type="text" id="dual-prompt-b" style="width:100%;margin-bottom:8px;font-size:12.5px;" value="Autonomous patrol robot detects a corridor obstacle at 0.4m with battery at 22%. List 3 concise action steps." />
+          <div class="stream-box" id="dm-right-text" style="min-height:145px;">右侧并发流式输出（与左侧在单颗 KV260 FPGA 上以 Token 级微码时分复用交替运行）...</div>
+          <div class="metrics-mini">
+            <div class="mini-cell"><div class="k">单路解码速度</div><div class="v" id="dm-right-tps" style="color:var(--purple)">--</div></div>
+            <div class="mini-cell"><div class="k">首字延迟</div><div class="v" id="dm-right-ttft">-- ms</div></div>
+            <div class="mini-cell"><div class="k">实时词数</div><div class="v" id="dm-right-toks">0</div></div>
+            <div class="mini-cell"><div class="k">常驻 CMA 权重</div><div class="v" id="dm-right-cma">276.5 MB</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>📈 实时硬件示波器（绿：NPU 硬件中断频率 · 橙：主控 CPU% · 蓝：INA260 整板功耗 W）</span>
+        <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-variant-numeric:tabular-nums;">
+          <span class="badge green">🟢 NPU中断: <strong id="osc-live-irq">0 /s</strong></span>
+          <span class="badge amber">🟠 CPU: <strong id="osc-live-cpu">0.0 %</strong></span>
+          <span class="badge cyan">🔵 功耗: <strong id="osc-live-w">0.00 W</strong></span>
+          <span class="badge">4Hz 实采</span>
+        </span>
+      </h2>
+      <canvas id="osc-canvas" width="1200" height="190"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 2: HETEROGENEOUS + FANLESS + LIVE MULTIMODAL PATROL -->
+  <section id="tab-hetero" class="tab-pane">
+    <div class="hero-note">
+      <div><strong>打败昂贵发烫边缘 GPU 的现场证明：</strong>① 点中间「静音 60 秒」可请观众<strong>直接手摸散热片（仅 ~33°C）</strong>，证明可做无风扇防爆/密闭机器人；② 用手遮住左侧 2K 摄像头再点右侧「一键多模态值守」，看 V37 <strong>免重载秒级识别异常并自动点亮板载物理警示灯</strong>！</div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h2>📷 实时眼睛与耳朵（主控并发不卡顿） <span class="badge green" id="cam-kind">--</span></h2>
+        <div class="cam-wrap">
+          <img id="cam-img" class="cam-view" alt="USB 2K Live Camera" />
+          <div id="cam-overlay" class="cam-overlay">切换到本页后自动拉取 KV260 实时画面...</div>
+        </div>
+        <div id="cam-light-warn" class="cam-warn"></div>
+        <div class="metrics-mini" style="grid-template-columns:repeat(3,1fr);">
+          <div class="mini-cell"><div class="k">实时帧率</div><div class="v" id="cam-fps">--</div></div>
+          <div class="mini-cell"><div class="k">画面亮度 Y</div><div class="v" id="cam-bright">--</div></div>
+          <div class="mini-cell"><div class="k">运动变化</div><div class="v" id="cam-motion">--</div></div>
+        </div>
+        <div class="ctrl-row" style="margin-top:10px;margin-bottom:6px;">
+          <button class="btn-sec" onclick="toggleCamera(true)">开启相机</button>
+          <button class="btn-sec" onclick="toggleCamera(false)">暂停相机</button>
+          <button class="btn-sec" id="src-usb" onclick="switchCameraSource('usb')">📷 USB 2K 实景</button>
+          <button class="btn-sec" id="src-sample" onclick="switchCameraSource('sample')">🎞️ 测试样片</button>
+          <button class="btn-sec" onclick="toggleMic(true)">开启麦</button>
+          <button class="btn-sec" onclick="toggleMic(false)">关闭麦</button>
+        </div>
+        <div class="ctrl-row" style="margin-bottom:8px;">
+          <button class="btn-sec" onclick="cameraUvc({action:'adjust',zoom:3})">🔍 放大 3×</button>
+          <button class="btn-sec" onclick="cameraUvc({action:'adjust',pan_step:-4})">⬅️ 左移</button>
+          <button class="btn-sec" onclick="cameraUvc({action:'adjust',pan_step:4})">➡️ 右移</button>
+          <button class="btn-sec" onclick="cameraUvc({action:'reset'})">🔄 镜头复位</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">USB 麦克风实时声压 (<span id="mic-db">-60.0</span> dBFS):</div>
+        <div class="mic-bars" id="mic-bars"></div>
+      </div>
+
+      <div class="card">
+        <h2>🎛️ 无风扇低温体感 &amp; 物理外设</h2>
+        <div class="action-banner warn" style="margin-bottom:10px;">
+          ✋ <strong>互动建议：</strong>点击下方「🔇 关停风扇 60 秒」让环境噪音归零，再请观众手背轻触散热片（仅 ~33°C，含 55°C 过温自动保护）。
+        </div>
+        <div style="margin-bottom:12px;">
+          <div class="ctrl-row" style="margin-bottom:6px;">
+            <button class="btn-sec" id="fan-silent" onclick="setFan('silent')">🔇 关停风扇静音 (60s)</button>
+            <button class="btn-sec" id="fan-auto" onclick="setFan('auto')">🍃 低噪自动 (6%)</button>
+            <button class="btn-sec" id="fan-boost" onclick="setFan('boost')">🌪️ 全速风冷 (6s)</button>
+          </div>
+          <div class="ctrl-row" style="align-items:center;gap:6px;margin-bottom:6px;font-size:12px;">
+            <span style="color:var(--muted);">无级调速:</span>
+            <input type="range" id="fan-custom-pct" min="0" max="100" value="50" oninput="document.getElementById('fan-custom-pct-lbl').textContent=this.value+'%'" style="flex:1;min-width:70px;" />
+            <span id="fan-custom-pct-lbl" style="color:var(--cyan);min-width:34px;text-align:right;">50%</span>
+            <input type="number" id="fan-custom-sec" min="0" max="600" value="30" title="0=持续保持" style="width:54px;padding:4px 6px;" />
+            <span style="color:var(--muted);">秒</span>
+            <button class="btn-sec" onclick="setCustomFan()">⚡ 按设定运行</button>
+          </div>
+          <div style="font-size:12px;color:#9db0ce;" id="fan-feedback">点击“全速风冷”或调节滑块+秒数验证无级风速与定时保护。</div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">核心板物理告警灯 DS35 控制（位于散热片下方核心板侧边）：</div>
+          <div class="ctrl-row">
+            <button class="btn-sec" onclick="setLed('heartbeat')">💓 巡检心跳</button>
+            <button class="btn-sec" onclick="setLed('strobe')" style="border-color:var(--amber);color:#fcd34d;">🚨 10Hz 爆闪告警</button>
+            <button class="btn-sec" onclick="setLed('default-on')">💡 常亮</button>
+            <button class="btn-sec" onclick="setLed('cpu0')">⚙️ CPU 活动</button>
+            <button class="btn-sec" onclick="setLed('none')">🌑 熄灭</button>
+          </div>
+        </div>
+
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">Zynq AMS 芯片真实供电轨监测：</div>
+        <div class="metrics-mini" style="grid-template-columns:repeat(2,1fr);">
+          <div class="mini-cell"><div class="k">PL 加速阵列核压</div><div class="v" id="rail-pl">-- V</div></div>
+          <div class="mini-cell"><div class="k">ARM 处理器核压</div><div class="v" id="rail-ps">-- V</div></div>
+          <div class="mini-cell"><div class="k">辅助系统供电</div><div class="v" id="rail-aux">-- V</div></div>
+          <div class="mini-cell"><div class="k">DDR4 内存终端</div><div class="v" id="rail-ddr">-- V</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(34,211,238,0.4);">
+        <h2>🛡️ 本地多模态 AI 值守闭环 <span class="badge cyan">免重载 2 秒闭环</span></h2>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+          直接融合<strong>相机亮度/对比度 + USB 麦克风声压 + 芯片温压功耗</strong>送入常驻 V37 大模型；手遮镜头或声学异响将在 <strong>50ms 内自动联动板载物理警示灯</strong>并流式输出研判！
+        </p>
+        <div class="ctrl-row">
+          <button class="btn" id="btn-patrol-rob" onclick="runPatrol('robotics')" style="flex:1;">🤖 巡检狗感知联动</button>
+          <button class="btn-sec" id="btn-patrol-xc" onclick="runPatrol('xinchuang_grid')" style="flex:1;border-color:var(--amber);color:#fcd34d;">⚡ 变电站防爆值守</button>
+          <button class="btn-sec" id="btn-patrol-drill" onclick="runPatrol(lastPatrolScenario, 'occlusion')" title="远程不在板卡旁时，一键注入镜头遮挡告警验证物理 LED 常亮联动">🧪 模拟遮挡告警</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1;cursor:pointer;">
+            <input type="checkbox" id="patrol-actuate" checked /> 异常联动 DS35 爆闪灯与排风
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#fcd34d;cursor:pointer;">
+            <input type="checkbox" id="patrol-sound" checked /> 🔊 网页警报音
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#67e8f9;cursor:pointer;">
+            <input type="checkbox" id="patrol-loop" onchange="togglePatrolLoop()" /> 🔄 持续巡检 (6s)
+          </label>
+        </div>
+        <div id="patrol-action-box" class="action-banner">等待触发巡检：尝试用手盖住摄像头（或点「🧪 模拟遮挡告警」）观察物理警示灯瞬时联动！</div>
+        <div class="stream-box" id="patrol-out" style="min-height:150px;max-height:190px;">点击上方任一场景按钮，立即体验“视觉/声学/热电三模态感知 → 离线 AI 流式研判 → 物理硬件自动响应”完整闭环...</div>
+        <div class="metrics-mini" style="grid-template-columns:repeat(3,1fr);">
+          <div class="mini-cell"><div class="k">视觉亮度 / 声压 / 结温</div><div class="v" id="patrol-sense">--</div></div>
+          <div class="mini-cell"><div class="k">推理速度 / 耗时</div><div class="v" id="patrol-tps" style="color:var(--green)">--</div></div>
+          <div class="mini-cell"><div class="k">硬件 DMA 中断数</div><div class="v" id="patrol-irq" style="color:var(--purple)">--</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SINGLE BITSTREAM SWITCH + ORT EP ECOSYSTEM -->
+  <section id="tab-switch" class="tab-pane">
+    <div class="hero-note">
+      <div><strong>打败传统 FPGA“换模型就重烧固件几小时”的痛点：</strong>KV260 上仅用<strong>同一份通用比特流</strong>，即可热切换 <b>1.58-bit 三值（Falcon3 / Bonsai / BitNet）</b> 与 <b>4-bit INT4（Qwen3）</b> 全部常驻服务；下方还可直接验收客户原有 <b>ONNX 工业时序模型</b> 零改造硬件加速精度！</div>
+      <button class="btn-sec" onclick="refreshHalDiag()">🔄 刷新硬件自省</button>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <h2>🔍 HAL ABI v2.3 实机硬件能力透视 <span class="badge green" id="hal-sim-badge">--</span></h2>
+      <div class="metrics-mini" style="grid-template-columns:repeat(6,1fr);">
+        <div class="mini-cell"><div class="k">计算阵列拓扑</div><div class="v" id="hal-topo">--</div></div>
+        <div class="mini-cell"><div class="k">算子能力位图</div><div class="v" id="hal-feat">--</div></div>
+        <div class="mini-cell"><div class="k">40-bit DMA / 中断</div><div class="v" id="hal-dma">--</div></div>
+        <div class="mini-cell"><div class="k">物理 CMA 显存池</div><div class="v" id="hal-cma">--</div></div>
+        <div class="mini-cell"><div class="k">芯片 DNA 防伪指纹</div><div class="v" id="hal-dna" style="font-size:11px;">--</div></div>
+        <div class="mini-cell"><div class="k">硬件授权状态</div><div class="v" id="hal-lic" style="font-size:12px;">--</div></div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card">
+        <h2>
+          <span>📦 单固件免重烧 · 多模型物理 CMA 同时常驻池</span>
+          <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="badge green" id="pool-cma-badge">多模型 CMA 检测中</span>
+            <button class="btn-sec" style="padding:4px 9px;font-size:11.5px;" onclick="switchTab('config', document.querySelector('.tab-btn[data-tab=config]'))">⚙️ 手动装卸与配置</button>
+          </span>
+        </h2>
+        <div class="model-grid" id="model-cards"></div>
+      </div>
+
+      <div class="card">
+        <h2>💬 常驻模型实时流式验证 <span class="badge" id="chat-model-badge">--</span></h2>
+        <div class="ctrl-row">
+          <input type="text" id="chat-prompt" style="flex:1;" value="Offline edge controller check: list 3 advantages of zero-fan AI." />
+          <button class="btn" id="btn-live-chat" onclick="runLiveChat()">🚀 流式推理 (免重载)</button>
+          <button class="btn-sec" id="btn-qwen-int4" onclick="runQwenInt4()">🟣 一键验 Qwen3 INT4</button>
+          <button class="btn-sec" id="btn-embed-demo" onclick="runEmbedDemo()">🧬 一键验 Embedding</button>
+        </div>
+        <div class="stream-box" id="chat-out" style="min-height:220px;">左侧任意模型均可一键热切到常驻服务；切完后同模型连续提问均实现 0 次 CMA 重载！</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔌 存量工业模型零改造接入验收（<code>libv37_ort_ep.so</code> 标准 ONNX 插件） <span class="badge green">兼容 PyTorch / ONNX 时序 · 语音 · VLA</span></h2>
+      <div class="ctrl-row" style="justify-content:space-between;">
+        <div style="font-size:12.5px;color:#cbd5e1;max-width:860px;">
+          <strong>为什么这一项对大客户很关键？</strong>V37 不只是能跑语言模型——如果客户已有设备轴承振动预测、电池健康度估计（PatchTST）等 <b>ONNX 模型</b>，通过标准 C11 插件即可把矩阵层自动卸载给 FPGA 硬件、把归一化层交给 ARM NEON 协同执行，<strong>无需推翻重写原有算法代码</strong>。*(注：若板卡挂载独立 udmabuf1 通道，验收期间大语言模型持续常驻零停机)*
+        </div>
+        <button class="btn" id="btn-ort" onclick="runOrtDiag()">🔬 运行 ONNX 算子切分与精度验收</button>
+      </div>
+      <div class="duel-banner" style="margin-top:8px;margin-bottom:8px;">
+        <div class="duel-stat"><div class="cap">硬件 INT4 vs 标准 FP32 精度一致度</div><div class="big" id="ort-cos">-- %</div></div>
+        <div class="duel-stat"><div class="cap">FPGA 硬件接管矩阵乘次数</div><div class="big" id="ort-hw-calls" style="color:var(--cyan)">--</div></div>
+        <div class="duel-stat"><div class="cap">ARM NEON 协同归一化次数</div><div class="big" id="ort-neon-calls" style="color:var(--purple)">--</div></div>
+        <div class="duel-stat"><div class="cap">单轮异构推理耗时 / 硬件中断</div><div class="big" id="ort-ms" style="color:var(--amber)">--</div></div>
+      </div>
+      <div id="ort-summary" class="action-banner" style="margin-bottom:4px;">点击右侧按钮，现场将真实采集的 64 帧板卡温压电流窗口送入标准 ONNX 插件并核验浮点精度一致性。</div>
+      <details class="raw-json">
+        <summary>查看工程师底层原始验收回执 (JSON)</summary>
+        <pre class="codebox" id="ort-out">尚未运行...</pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- TAB 4: NATURAL LANGUAGE TOOL CALLING + SDK -->
+  <section id="tab-agent" class="tab-pane">
+    <div class="grid-2">
+      <div class="card">
+        <h2>🤖 听懂人话直接控设备 (复合多指令 + 条件联动 + 无级控制) <span class="badge green">全能力已放开</span></h2>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+          无需记住固定模板——支持<strong>任意风扇时长/百分比、DS35 LED 自定义爆闪、相机电子变焦云台、麦克风声压、常驻模型秒切、条件分支及复合多动作连发</strong>：
+        </p>
+        <div class="ctrl-row">
+          <button class="btn-sec" onclick="runAgent('全速开启散热风扇测试30秒')">🌪️ 全速风扇 30 秒</button>
+          <button class="btn-sec" onclick="runAgent('把风扇调到45%转速运行20秒，同时让核心板指示灯每秒快闪10次告警')">🎚️ 45%风速 + LED爆闪</button>
+          <button class="btn-sec" onclick="runAgent('把摄像头画面放大3倍并往左移一点，顺便听一下现在环境噪音多少分贝')">🔍 3×变焦左移 + 测噪音</button>
+          <button class="btn-sec" onclick="runAgent('先检查芯片温度和整板功耗，如果温度低于42度就把风扇调到30%微风运行25秒，否则全速散热30秒')">🧠 条件温控联动</button>
+          <button class="btn-sec" onclick="runAgent('把当前常驻主模型切换成Falcon3')">🔀 秒切 Falcon3 模型</button>
+          <button class="btn-sec" onclick="runAgent('把摄像头变焦云台复位，风扇恢复自动模式，指示灯恢复巡检心跳')">🔄 一键全部复位</button>
+        </div>
+        <div class="ctrl-row" style="align-items:center;">
+          <input type="text" id="agent-input" style="flex:1;" value="检查板卡当前温度和功耗，把风扇调到50%运行15秒" />
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:#cbd5e1;cursor:pointer;white-space:nowrap;">
+            <input type="checkbox" id="agent-speak" /> 🔊 语音播报
+          </label>
+          <button class="btn" id="btn-agent" onclick="runAgent()">⚡ 执行复合指令</button>
+        </div>
+        <div id="agent-human" class="action-banner" style="line-height:1.55;">
+          <strong id="agent-human-title">💡 输入任意中文/英文指令或点击上方示例，体验端侧多外设协同控制</strong>
+          <div id="agent-human-body" style="margin-top:3px;white-space:pre-line;">支持同时下发多条动作（如调风扇+控灯+相机变焦+测噪音）与实时传感条件分支，执行后逐条返回实测回执。</div>
+          <div id="agent-human-note" style="margin-top:3px;font-size:11.5px;opacity:0.88;">⚡ Agent 与巡检使用独立常驻模型槽与 Prefix Cache，互不挤占且可零重载驱动全板外设。</div>
+        </div>
+        <div class="metrics-mini" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px;">
+          <div class="mini-cell"><div class="k">AI 识别的设备动作</div><div class="v" id="ag-tool" style="font-size:12.5px;">--</div></div>
+          <div class="mini-cell"><div class="k">端侧推理耗时</div><div class="v" id="ag-lat">--</div></div>
+          <div class="mini-cell"><div class="k">硬件执行状态</div><div class="v" id="ag-ok" style="color:var(--green)">--</div></div>
+        </div>
+        <details class="raw-json">
+          <summary>开发者选项：查看底层 OpenAI tool_calls 报文与硬件 JSON 回执</summary>
+          <pre class="codebox" id="agent-out" style="max-height:200px;">等待执行...</pre>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>⚡ 现有软件 30 秒零改造接入（兼容行业通用标准）</h2>
+        <div style="font-size:12.5px;color:var(--muted);margin:6px 0;">1) 已有后端用 1 条 curl 即可调用本地物理设备（零云端依赖）：</div>
+        <pre class="codebox" id="snippet-curl"></pre>
+        <div style="font-size:12.5px;color:var(--muted);margin:10px 0 6px;">2) Python 业务只需把 <code>base_url</code> 指向本机，原有 OpenAI SDK 代码一行不改：</div>
+        <pre class="codebox" id="snippet-py"></pre>
+        <div style="font-size:12.5px;color:var(--muted);margin:10px 0 6px;">3) 开源生态双插件（已随本 Release 同步交付）：</div>
+        <pre class="codebox">• llama.cpp 动态加速后端: lib/libggml-v37.so
+• ONNX Runtime 执行提供器: lib/libv37_ort_ep.so + ort_ep/python/v37_ort_session.py</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: SILICON PPA RESOURCE, DMA PORTS & QUICKSTART / API -->
+  <section id="tab-roadmap" class="tab-pane">
+    <div class="hero-note">
+      <div><strong>Vivado 2025.2 全芯片综合与布局布线实测资源（300.03 MHz, TNS=0）：</strong>V37 协处理器 IP 仅占用主控芯片 <strong>2.88%~4.49% DSP 乘法器</strong>，将 <strong>95%+ 乘法器与 50%~72% 逻辑面积</strong>留给用户自研控制、视觉采集与通讯外设，并直接提供 4 类标准化对外调用接口（不含独立 Runtime 依赖）。</div>
+      <span class="badge cyan">Vivado 2025.2 布局布线实测</span>
+    </div>
+
+    <!-- SECTION 1: REAL SYNTHESIZED FPGA RESOURCES & DMA PORT BREAKDOWN -->
+    <div class="card" style="margin-bottom:14px;">
+      <h2>🔬 1. 实测综合资源占用 &amp; 6 端口 DMA 壳体透视（KV260 全芯片布局布线 @ 300.03 MHz TNS=0） <span class="badge green" id="ppa-badge">当前实板运行档</span></h2>
+      <div class="ctrl-row" id="ppa-tabs">
+        <button class="btn-sec active-opt" onclick="selectPpa('unified_int4', this)">⚡ 全兼容 INT4+三值 (实板主推)</button>
+        <button class="btn-sec" onclick="selectPpa('ternary_7b', this)">🪶 7B 极简纯三值 (省半面积)</button>
+        <button class="btn-sec" onclick="selectPpa('baseline', this)">📦 标准紧凑缓冲版 (省BRAM)</button>
+        <button class="btn-sec" onclick="selectPpa('bram_fallback', this)">🧱 0-URAM 纯 BRAM 等价版 (OOC实测)</button>
+        <button class="btn-sec" onclick="selectPpa('lane8', this)">🚀 8-Lane 512MAC 扩展版 (OOC实测)</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:8px;" id="ppa-summary"></div>
+          <div class="bar-row">
+            <div class="bar-head"><span>CLB LUT 逻辑资源（蓝色: 计算核 OOC | 紫色: 6端口DMA壳体 | 浅绿: 留给用户余量）</span><strong id="ppa-lut-txt">--</strong></div>
+            <div class="bar-track" id="ppa-lut-bar"></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span>DSP48E2 乘法器（仅占极小比例，其余乘法器完全留给主控/视觉算法）</span><strong id="ppa-dsp-txt">--</strong></div>
+            <div class="bar-track" id="ppa-dsp-bar"></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span>BRAM 片上存储（含 5 路 DMA DataMover 突发缓冲 +45.0 BRAM）</span><strong id="ppa-bram-txt">--</strong></div>
+            <div class="bar-track" id="ppa-bram-bar"></div>
+          </div>
+          <div class="bar-row" style="margin-bottom:0;">
+            <div class="bar-head"><span>CLB FF 触发器 &amp; URAM 门控缓存</span><strong id="ppa-ff-txt">--</strong></div>
+            <div class="bar-track" id="ppa-ff-bar"></div>
+          </div>
+        </div>
+
+        <div style="background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px;">
+          <div style="font-size:13.5px;font-weight:700;color:var(--cyan);margin-bottom:6px;">🔌 6 端口 1:1 零共享直连 DMA 架构与实板带宽规律</div>
+          <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">
+            去掉多路共享仲裁 SmartConnect 后直接立省 <strong>2,033 ~ 2,201 LUT</strong> 与 <strong>2,863 ~ 3,535 FF</strong>，并支持 <strong>40-bit 高地址 2GB 连续显存池</strong>（可完整驻留 7B 三值模型）；开启硬核视频编解码（VCU）时切换为 <strong>4+2+1 全隔离端口</strong>，视频流与 AI 互不抢总线。
+          </div>
+          <div class="dma-grid">
+            <div class="dma-port"><strong>4 路权重并发 DMA</strong><span>4 × 128-bit 高性能直连读口，同步喂入 4-Lane 计算阵列</span></div>
+            <div class="dma-port"><strong>1 路激活 + 1 路写回</strong><span>双高速缓存一致性通道，支持层间乒乓双缓冲免 CPU 拷贝</span></div>
+            <div class="dma-port"><strong>实测 1→2→4 DMA 线性提速</strong><span>BitNet-2B: 6.79 → 15.65 → 25.58 TPS（1-DMA 免交错省 16MB 内存）</span></div>
+          </div>
+          <div style="margin-top:8px;font-size:12px;color:#a7f3d0;" id="ppa-clock-note">--</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: QUICKSTART & STANDARD EXTERNAL APIS (WITHOUT RUNTIME) -->
+    <div class="grid-2">
+      <div class="card">
+        <h2>🚀 2. 快速使用说明与远端部署命令</h2>
+        <div style="font-size:12.5px;color:#cbd5e1;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+          <div>• <strong>本地解压并一键部署到远端 KV260</strong>（自动完成固件刷新、软件包拷贝、`systemd` 开机自启注册与健康体检）：</div>
+        </div>
+        <pre class="codebox">tar -xzf v37_kv260_eval_kit_v2.3.0.tar.gz
+cd v37_kv260_eval_kit_v2.3.0
+bash deploy_to_kv260.sh ubuntu@&lt;kv260-ip&gt; --models-dir ./models --lic ./v37.lic</pre>
+        <div style="font-size:12.5px;color:#cbd5e1;display:flex;flex-direction:column;gap:6px;margin:10px 0 6px;">
+          <div>• <strong>板端服务与模型日常运维命令</strong>：</div>
+        </div>
+        <pre class="codebox"># 1) 查看/重启开机自启服务
+sudo systemctl status v37-edge-studio.service
+sudo systemctl restart v37-edge-studio.service
+
+# 2) 手动启停体验中心与推理服务 (:8080 / :8081)
+bash edge_studio/start_studio.sh ./models
+bash edge_studio/start_studio.sh stop
+
+# 3) 离线检验 .v37p 模型与当前硬件档案兼容性
+python3 tools/check_v37p_compat.py --offline --profile 4dma_4x64pe_unified_int4 --cma-mb 1600 ./models/*.v37p</pre>
+      </div>
+
+      <div class="card">
+        <h2>🔌 3. 四大对外标准接口速查（详例见发布包 docs/API_USAGE.md）</h2>
+        <div style="font-size:12.5px;color:#cbd5e1;display:flex;flex-direction:column;gap:8px;">
+          <div>• <strong>① OpenAI 兼容 REST / SSE 服务 (<code>:8081</code>)</strong>：标准 <code>GET /health</code>、<code>GET /v1/models</code>、<code>POST /v1/models/switch</code>、<code>POST /v1/chat/completions</code>（流式、`response_format` JSON Schema、`tools` 函数调用）与 <code>POST /v1/embeddings</code>。</div>
+          <div>• <strong>② ONNX Runtime 执行提供器 (<code>libv37_ort_ep.so</code>)</strong>：提供纯 C11 契约头 <code>include/v37_ort_ep.h</code> 与 Python 混合图封装 <code>ort_ep/python/v37_ort_session.py</code> (<code>V37OrtSession</code>)，线性层自动卸载至 FPGA，卷积/归一化协同 CPU NEON。</div>
+          <div>• <strong>③ llama.cpp / ggml 动态后端插件 (<code>libggml-v37.so</code>)</strong>：配合 <code>include/ggml-backend-v37.h</code>，通过 <code>ggml_backend_load("lib/libggml-v37.so")</code> 动态注入外部 `ggml` 图执行器并查询硬件统计。</div>
+          <div>• <strong>④ 原生独立 CLI 引擎 (<code>bin/*</code>)</strong>：提供 <code>semantic_engine</code>（BitNet/Qwen/Falcon/Bonsai 通用引擎）、<code>engine_falcon3</code>、<code>engine_bitnet</code>、<code>engine_bonsai</code> 与向量引擎 <code>engine_embed</code>（需先暂停开机自启服务释放 CMA 再独占运行）。</div>
+        </div>
+        <pre class="codebox" style="margin-top:10px;"># 1) 快速测试运行中 :8081 OpenAI API
+curl -s http://127.0.0.1:8081/v1/models
+curl -s -X POST http://127.0.0.1:8081/v1/models/switch \
+  -H "Content-Type: application/json" -d '{"model":"qwen3-0.6b-mode1-16k.v37p"}'
+
+# 2) 关闭 Edge Studio，独立启动 v37_server 加载任意磁盘模型并做极限单模 API 压测
+sudo systemctl stop v37-edge-studio.service
+export PKG_DIR="${HOME}/v37_deploy/v37_software_v2.3.0_arm64"
+export LD_LIBRARY_PATH="${PKG_DIR}/lib:${LD_LIBRARY_PATH:-}"
+sudo V37_PRELOAD_EMBD_RAM=1 V37_SPEC_L0=1 taskset -c 0-3 "${PKG_DIR}/bin/v37_server" \
+  -m "${HOME}/v37_deploy/models_fast/falcon3-1b-v5-skew16k.v37p" --host 0.0.0.0 --port 8081 -t 4 -c 2048
+
+# 3) 关闭 v37_server 后进行纯命令行 CLI 裸机极限压测（实测完 systemctl start 恢复 Studio）
+sudo V37_PRELOAD_EMBD_RAM=1 V37_SPEC_L0=1 taskset -c 0-3 "${PKG_DIR}/bin/engine_bonsai" \
+  -m "${HOME}/v37_deploy/models_fast/bonsai-1.7b-mode4-16k.v37p" -p "Explain edge AI latency." -n 64 -t 4
+sudo systemctl start v37-edge-studio.service</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: RESIDENT MODEL LOAD/UNLOAD & MEMORY BUDGET CONFIG -->
+  <section id="tab-config" class="tab-pane">
+    <div class="hero-note">
+      <div><strong>按需手动装载 / 卸载模型与 4 GB 内存防踩坑保护：</strong>默认开机常驻 <b>Bonsai-1.7B + Qwen3-0.6B (INT4) + BitNet-Embed-270M</b>（合计 <b>~679 MB CMA</b> 与 <b>~714 MB 词表</b>，100% 锁内存零读 SD 卡秒切）。勾选调整下方模型即可实时预测是否超出物理 CMA 上限（1600 MB）或触发词表换页读卡，支持单模即时装卸及保存开机默认组合。</div>
+      <button class="btn-sec" onclick="refreshModelConfig()">🔄 刷新实机状态</button>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <h2>📊 实机硬件 CMA 显存池 &amp; 系统 RAM 词表预算预估 <span class="badge green" id="cfg-boot-badge">--</span></h2>
+      <div class="grid-2">
+        <div>
+          <div class="bar-head"><span>1. FPGA 物理 CMA 权重池（含每模型 ~5.6 MB DMA 缓冲，安全上限 ~1584 MB）</span><strong id="cfg-cma-txt">--</strong></div>
+          <div class="bar-track" style="height:18px;margin-bottom:10px;" id="cfg-cma-bar"></div>
+          <div style="font-size:12px;color:var(--muted);" id="cfg-cma-sub">当前实机已用: -- MB</div>
+        </div>
+        <div>
+          <div class="bar-head"><span>2. CPU 侧词表 (LM_HEAD) 常驻 RAM 预算（4GB 整板安全阈值 860 MB）</span><strong id="cfg-vocab-txt">--</strong></div>
+          <div class="bar-track" style="height:18px;margin-bottom:10px;" id="cfg-vocab-bar"></div>
+          <div style="font-size:12px;color:var(--muted);" id="cfg-ram-sub">系统可用 RAM (MemAvailable): -- MB</div>
+        </div>
+      </div>
+      <div id="cfg-alert-box" class="action-banner" style="margin-top:12px;margin-bottom:0;line-height:1.55;">
+        正在读取板卡实时内存与磁盘模型指纹...
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <h2>
+        <span>🎛️ 磁盘模型清单与装卸控制台</span>
+        <span style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn-sec" onclick="applyCfgPreset('factory')">⭐ 出厂推荐 3 模型 (714MB词表·零读卡)</button>
+          <button class="btn-sec" onclick="applyCfgPreset('falcon_fast')">⚡ 极速三值 3 模型 (Falcon3+Qwen3+Embed)</button>
+          <button class="btn-sec" onclick="applyCfgPreset('all5')">📦 全选 5 模型 (词表超预算需换页)</button>
+        </span>
+      </h2>
+      <table class="cfg-table">
+        <thead>
+          <tr>
+            <th style="width:44px;text-align:center;">选择</th>
+            <th>模型名称 / 文件名</th>
+            <th>精度与架构</th>
+            <th>CMA 占用</th>
+            <th>词表 RAM</th>
+            <th>磁盘大小</th>
+            <th>当前实时状态</th>
+            <th style="width:240px;">单模型即时操作</th>
+          </tr>
+        </thead>
+        <tbody id="cfg-model-tbody"></tbody>
+      </table>
+      <div class="ctrl-row" style="margin-top:14px;margin-bottom:0;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <label style="font-size:12.5px;color:#cbd5e1;display:flex;align-items:center;gap:6px;">
+            默认对话主模型：
+            <select id="cfg-primary-select" onchange="recalcModelSelection()"></select>
+          </label>
+          <label style="font-size:12.5px;color:#cbd5e1;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="cfg-save-boot" />
+            同时保存为下次开机默认加载组合 (<code>resident_models.conf</code>)
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sec" id="btn-cfg-reset" onclick="applyModelConfig(true)">🔄 恢复出厂默认 3 模型</button>
+          <button class="btn" id="btn-cfg-apply" onclick="applyModelConfig(false)">🚀 应用当前勾选组合</button>
+        </div>
+      </div>
+      <div id="cfg-op-status" style="margin-top:10px;font-size:12.5px;color:var(--muted);"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+let es = null;
+let oscHistory = [];
+let activeTab = "duel";
+let camLoopTimer = null;
+let camLoopActive = false;
+let currentServerModelFile = "";
+const MODEL_FILE_TO_KEY = {
+  "bonsai-1.7b-mode4-16k.v37p": "bonsai",
+  "bonsai-1.7b-v5-skewed.v37p": "bonsai",
+  "falcon-e-1b-3pass.v37p": "falcon3",
+  "falcon3-1b-v5-skew16k.v37p": "falcon3",
+  "falcon3-1b-v5-skewed.v37p": "falcon3",
+  "bitnet-2b-v5-skew16k.v37p": "bitnet",
+  "bitnet-2b-v5-skewed.v37p": "bitnet",
+  "qwen3-0.6b-mode1-16k.v37p": "qwen3_int4",
+  "qwen3-0.6b-v5-mode1-64pe.v37p": "qwen3_int4",
+  "bitnet-270m-mode6-16k.v37p": "bitnet_embed",
+  "bitnet-270m-v5-mode6.v37p": "bitnet_embed",
+};
+
+let cachedResidentModels = [];
+let residentLlmItems = [];
+let lastResidentLlmSig = null;
+let serverOnlineState = false;
+
+const DUAL_MODEL_META = {
+  falcon3: {
+    name: "Falcon3-1B Instruct",
+    quant: "1.58-bit 三值 (Mode 6 · TL3_COMPACT)",
+    cma: "231.8 MB",
+    duelDesc: "2-Stage 极速标杆 · 纯解码 ~30 词/秒 · 1.58-bit 三值",
+    dualShort: "Mode 6 三值",
+  },
+  bonsai: {
+    name: "Bonsai-1.7B",
+    quant: "2-bit 分块三值 (Mode 4 · I2_V_4)",
+    cma: "381.5 MB",
+    duelDesc: "均衡逻辑主力 · 纯解码 ~22-24 词/秒 · 三值紧凑",
+    dualShort: "2-bit 三值",
+  },
+  bitnet: {
+    name: "BitNet-b1.58-2B",
+    quant: "1.58-bit Sub-Norm 三值 (Mode 6)",
+    cma: "431.3 MB",
+    duelDesc: "20亿参数大模型 · 纯解码 ~20-22 词/秒 · 原生三值",
+    dualShort: "1.58-bit 20亿参数",
+  },
+  qwen3_int4: {
+    name: "Qwen3-0.6B (INT4)",
+    quant: "4-bit 对称 INT4 (Mode 1 · I4_SYM)",
+    cma: "259.0 MB",
+    duelDesc: "开源 INT4 兼容 · 纯解码 ~28-31 词/秒 · 4-bit 整数",
+    dualShort: "4-bit INT4",
+  },
+};
+
+function syncSceneModelSelectors(srv) {
+  const online = !!(srv && (srv.online || srv.status === "ok"));
+  serverOnlineState = online;
+  const resModels = (srv && Array.isArray(srv.resident_models)) ? srv.resident_models : [];
+  cachedResidentModels = resModels;
+
+  const llmItems = resModels
+    .filter(rm => rm && !rm.is_embedding && rm.id)
+    .map(rm => {
+      const key = MODEL_FILE_TO_KEY[rm.id] || rm.id;
+      const meta = DUAL_MODEL_META[key] || {};
+      const cmaNum = Number(rm.cma_mb || 0);
+      const cmaText = cmaNum > 0 ? `${cmaNum.toFixed(1)} MB` : (meta.cma || "-- MB");
+      const name = meta.name || rm.id.replace(/\.v37p$/i, "");
+      const quant = meta.quant || (rm.family ? `${rm.family} (.v37p)` : "V37 常驻量化 (.v37p)");
+      const duelLabel = meta.duelDesc
+        ? `${name} · ${meta.duelDesc} · CMA ${cmaText}`
+        : `${name} (${rm.family || "自定义"}) · 常驻 CMA ${cmaText}`;
+      const dualLabel = meta.dualShort
+        ? `${name} · ${meta.dualShort} (${cmaText} CMA)`
+        : `${name} (${cmaText} CMA)`;
+      return {
+        key,
+        id: rm.id,
+        active: !!rm.active,
+        cmaMb: cmaNum > 0 ? Number(cmaNum.toFixed(1)) : 0,
+        name,
+        quant,
+        cmaText,
+        duelLabel,
+        dualLabel,
+      };
+    });
+
+  residentLlmItems = llmItems;
+  const sig = `${online ? 1 : 0}|` + llmItems.map(m => `${m.key}:${m.cmaMb}`).join(",");
+  if (sig === lastResidentLlmSig) return;
+  lastResidentLlmSig = sig;
+
+  const duelSel = document.getElementById("duel-model");
+  if (duelSel) {
+    const prev = duelSel.value;
+    duelSel.innerHTML = "";
+    if (llmItems.length === 0) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = online
+        ? "⚠️ 当前 CMA 无常驻对话模型（请前往「6. 模型驻留配置」载入）"
+        : "⏳ 正在同步 CMA 常驻模型列表...";
+      duelSel.appendChild(opt);
+      duelSel.disabled = true;
+    } else {
+      llmItems.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m.key;
+        opt.textContent = m.duelLabel;
+        duelSel.appendChild(opt);
+      });
+      duelSel.disabled = false;
+      if (llmItems.some(m => m.key === prev)) {
+        duelSel.value = prev;
+      } else {
+        const activeItem = llmItems.find(m => m.active) || llmItems[0];
+        duelSel.value = activeItem.key;
+      }
+    }
+  }
+
+  const selA = document.getElementById("dual-model-a");
+  const selB = document.getElementById("dual-model-b");
+  if (selA && selB) {
+    const prevA = selA.value;
+    const prevB = selB.value;
+    selA.innerHTML = "";
+    selB.innerHTML = "";
+    if (llmItems.length === 0) {
+      const optA = document.createElement("option");
+      optA.value = "";
+      optA.textContent = online ? "⚠️ 当前无常驻对话模型" : "⏳ 正在同步 CMA 常驻模型列表...";
+      selA.appendChild(optA);
+      selA.disabled = true;
+
+      const optB = document.createElement("option");
+      optB.value = "";
+      optB.textContent = online ? "⚠️ 当前无常驻对话模型" : "⏳ 正在同步 CMA 常驻模型列表...";
+      selB.appendChild(optB);
+      selB.disabled = true;
+    } else if (llmItems.length === 1) {
+      const only = llmItems[0];
+      const optA = document.createElement("option");
+      optA.value = only.key;
+      optA.textContent = only.dualLabel;
+      selA.appendChild(optA);
+      selA.value = only.key;
+      selA.disabled = true;
+
+      const optB = document.createElement("option");
+      optB.value = "";
+      optB.textContent = "⚠️ 双模型并发需在「6. 模型驻留配置」至少载入 2 款对话模型";
+      selB.appendChild(optB);
+      selB.disabled = true;
+    } else {
+      llmItems.forEach(m => {
+        const oA = document.createElement("option");
+        oA.value = m.key;
+        oA.textContent = m.dualLabel;
+        selA.appendChild(oA);
+
+        const oB = document.createElement("option");
+        oB.value = m.key;
+        oB.textContent = m.dualLabel;
+        selB.appendChild(oB);
+      });
+      selA.disabled = false;
+      selB.disabled = false;
+
+      if (llmItems.some(m => m.key === prevA)) {
+        selA.value = prevA;
+      } else {
+        const defA = llmItems.find(m => m.key === "bonsai") || llmItems[0];
+        selA.value = defA.key;
+      }
+      if (llmItems.some(m => m.key === prevB) && prevB !== selA.value) {
+        selB.value = prevB;
+      } else {
+        const defB = llmItems.find(m => m.key === "qwen3_int4" && m.key !== selA.value)
+          || llmItems.find(m => m.key !== selA.value)
+          || llmItems[0];
+        selB.value = defB.key;
+      }
+    }
+    refreshDualSideHeaders();
+  }
+}
+
+function updateDuelModelHint(resModels) {
+  if (Array.isArray(resModels)) {
+    cachedResidentModels = resModels;
+  }
+  const sel = document.getElementById("duel-model");
+  const hint = document.getElementById("duel-cma-hint");
+  if (!sel || !hint) return;
+  if (residentLlmItems.length === 0) {
+    if (serverOnlineState) {
+      hint.className = "badge amber";
+      hint.textContent = "⚠️ 请先在「6. 模型驻留配置」载入对话模型";
+    } else {
+      hint.className = "badge";
+      hint.textContent = "⏳ 常驻服务加载中...";
+    }
+    return;
+  }
+  const activeKey = MODEL_FILE_TO_KEY[currentServerModelFile] || currentServerModelFile || "";
+  const isResident = cachedResidentModels.some(rm => rm && (MODEL_FILE_TO_KEY[rm.id] || rm.id) === sel.value);
+  if (activeKey && sel.value === activeKey) {
+    hint.className = "badge green";
+    hint.textContent = "⚡ 当前激活常驻（0秒直接推理）";
+  } else if (isResident) {
+    hint.className = "badge cyan";
+    hint.textContent = "⚡ 已同时常驻 CMA（<1ms 瞬时切换！）";
+  } else {
+    hint.className = "badge amber";
+    hint.textContent = "⚠️ 模型已不在 CMA，请重新选择";
+  }
+}
+
+async function stopCpuDuel() {
+  const btn = document.getElementById("btn-duel-stop");
+  if (btn) btn.disabled = true;
+  try {
+    await fetch("/api/duel/stop", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+  } catch (e) {}
+}
+
+const PPA_PROFILES = {
+  unified_int4: {
+    badge: "当前 KV260 实板运行 · 全兼容 INT4+三值 (300/375MHz 实测 4.41W)",
+    summary: "支持 1.58-bit 三值 + 4-bit INT4 单比特流热切常驻。全芯片 6 端口直连布局布线后仅用不到一半 LUT 与 4.49% DSP，留出 50.42% 逻辑和 1,192 颗乘法器给用户自研控制逻辑。",
+    lut_avail: 117120, lut_core: 51684, lut_dma: 6382,
+    dsp_avail: 1248, dsp_core: 56, dsp_dma: 0,
+    bram_avail: 144, bram_core: 46.5, bram_dma: 45.0,
+    ff_total: "51,258 / 234,240 (21.88%)", uram_txt: "4 / 64 (6.25%)",
+    ff_pct: 21.88,
+    clock: "Vivado 2025.2 全芯片 300.03 MHz 签核 WNS=+0.000ns, TNS=0.000ns；KV260 实板超频至 300/375 MHz 10 轮零漂移 PASS (36.1°C / 4.41W)。"
+  },
+  ternary_7b: {
+    badge: "7B 极简纯三值版 · LUT 再省一半 (实板 4.05W / 34.5°C)",
+    summary: "专为 1.58-bit 三值大模型（Falcon3 / BitNet / 7B-TL3）极简裁剪：全芯片仅占 27.64% LUT 与 2.88% DSP，为控制与外设逻辑留出高达 72.36% 逻辑与 97.12% 乘法器。",
+    lut_avail: 117120, lut_core: 25837, lut_dma: 6536,
+    dsp_avail: 1248, dsp_core: 36, dsp_dma: 0,
+    bram_avail: 144, bram_core: 46.5, bram_dma: 45.0,
+    ff_total: "35,274 / 234,240 (15.06%)", uram_txt: "4 / 64 (6.25%)",
+    ff_pct: 15.06,
+    clock: "Vivado 2025.2 全芯片 300.03 MHz WNS=+0.022ns, TNS=0；6 端口直连去仲裁省 2,033 LUT；实板 300/375 MHz PASS (34.5°C / 4.05W)。"
+  },
+  baseline: {
+    badge: "标准紧凑缓冲版 · 再省 10.5 块 BRAM (实板 4.50W)",
+    summary: "保持全兼容 INT4+三值算力的同时将片上激活缓冲收紧为 512/1024，BRAM 占用降至 56.25%，适合片上视觉缓存吃紧的工业相机/运动控制一体机。",
+    lut_avail: 117120, lut_core: 51722, lut_dma: 6382,
+    dsp_avail: 1248, dsp_core: 56, dsp_dma: 0,
+    bram_avail: 144, bram_core: 36.0, bram_dma: 45.0,
+    ff_total: "51,729 / 234,240 (22.08%)", uram_txt: "4 / 64 (6.25%)",
+    ff_pct: 22.08,
+    clock: "Vivado 2025.2 全芯片 300.03 MHz WNS=+0.030ns, TNS=0；KV260 实板 300/375 MHz 10 轮零漂移 PASS (34.7°C / 4.50W)。"
+  },
+  bram_fallback: {
+    badge: "0-URAM 纯 BRAM 等价版 (OOC 实测网表 · 零专用存储依赖)",
+    summary: "关闭专用 UltraRAM 后 4 块 URAM 自动等价退化为 32 块标准 BRAM，LUT 仅差 5 颗 (25,842 vs 25,837)，解除对特定片上存储原语的硬件绑定。",
+    lut_avail: 117120, lut_core: 25842, lut_dma: 0,
+    dsp_avail: 1248, dsp_core: 36, dsp_dma: 0,
+    bram_avail: 144, bram_core: 78.5, bram_dma: 0,
+    ff_total: "23,553 / 234,240 (10.06% OOC 核)", uram_txt: "0 (0.0% · 纯 BRAM)",
+    ff_pct: 10.06,
+    clock: "纯计算核 OOC 综合实测口径（不含外围 6 端口 DMA 壳体），用于验证纯 BRAM 存储架构的资源一致性。"
+  },
+  lane8: {
+    badge: "8-Lane 512 MACs/clk 翻倍吞吐配置 (OOC 实测)",
+    summary: "计算并行度翻倍至 8 Lanes × 64 PE (512 MACs/clk)，适用于更高容量 FPGA 平台扩展 7B/14B 模型吞吐，DSP 占用控制在 112 颗 (<9% KV260 基准)。",
+    lut_avail: 117120, lut_core: 100994, lut_dma: 0,
+    dsp_avail: 1248, dsp_core: 112, dsp_dma: 0,
+    bram_avail: 144, bram_core: 54.0, bram_dma: 0,
+    ff_total: "77,106 / 234,240 (32.92% OOC 核)", uram_txt: "8 / 64 (12.5%)",
+    ff_pct: 32.92,
+    clock: "纯计算核 OOC 综合实测网表口径；DSP 仅 112 颗，适合中大容量器件高并行扩展。"
+  }
+};
+
+function selectPpa(key, btn) {
+  const p = PPA_PROFILES[key];
+  if (!p) return;
+  document.querySelectorAll("#ppa-tabs button").forEach(b => b.classList.remove("active-opt"));
+  if (btn) btn.classList.add("active-opt");
+  document.getElementById("ppa-badge").textContent = p.badge;
+  document.getElementById("ppa-summary").textContent = p.summary;
+  document.getElementById("ppa-clock-note").textContent = "⏱️ 时序与实板边界：" + p.clock;
+
+  const lutTotal = p.lut_core + p.lut_dma;
+  const lutCorePct = (p.lut_core * 100 / p.lut_avail);
+  const lutDmaPct = (p.lut_dma * 100 / p.lut_avail);
+  const lutPct = (lutTotal * 100 / p.lut_avail);
+  document.getElementById("ppa-lut-txt").textContent =
+    `${lutTotal.toLocaleString()} / ${p.lut_avail.toLocaleString()} (${lutPct.toFixed(2)}% | 客户余 ${(100 - lutPct).toFixed(1)}%)`;
+  document.getElementById("ppa-lut-bar").innerHTML =
+    `<div class="bar-seg-core" style="width:${lutCorePct.toFixed(2)}%" title="计算核 ${p.lut_core}"></div>` +
+    `<div class="bar-seg-dma" style="width:${lutDmaPct.toFixed(2)}%" title="6端口DMA壳体 ${p.lut_dma}"></div>` +
+    `<div class="bar-seg-free" style="width:${Math.max(0, 100 - lutPct).toFixed(2)}%" title="留给客户逻辑"></div>`;
+
+  const dspTotal = p.dsp_core + p.dsp_dma;
+  const dspPct = (dspTotal * 100 / p.dsp_avail);
+  document.getElementById("ppa-dsp-txt").textContent =
+    `${dspTotal} / ${p.dsp_avail.toLocaleString()} (${dspPct.toFixed(2)}% | 留给客户 ${(p.dsp_avail - dspTotal).toLocaleString()} 颗)`;
+  document.getElementById("ppa-dsp-bar").innerHTML =
+    `<div class="bar-seg-core" style="width:${dspPct.toFixed(2)}%"></div>` +
+    `<div class="bar-seg-free" style="width:${(100 - dspPct).toFixed(2)}%"></div>`;
+
+  const bramTotal = p.bram_core + p.bram_dma;
+  const bramCorePct = (p.bram_core * 100 / p.bram_avail);
+  const bramDmaPct = (p.bram_dma * 100 / p.bram_avail);
+  const bramPct = (bramTotal * 100 / p.bram_avail);
+  document.getElementById("ppa-bram-txt").textContent =
+    `${bramTotal} / ${p.bram_avail} (${bramPct.toFixed(2)}%${p.bram_dma ? ` | 核 ${p.bram_core} + DMA ${p.bram_dma}` : ""})`;
+  document.getElementById("ppa-bram-bar").innerHTML =
+    `<div class="bar-seg-core" style="width:${bramCorePct.toFixed(2)}%"></div>` +
+    `<div class="bar-seg-dma" style="width:${bramDmaPct.toFixed(2)}%"></div>` +
+    `<div class="bar-seg-free" style="width:${Math.max(0, 100 - bramPct).toFixed(2)}%"></div>`;
+
+  document.getElementById("ppa-ff-txt").textContent = `FF: ${p.ff_total} · URAM: ${p.uram_txt}`;
+  document.getElementById("ppa-ff-bar").innerHTML =
+    `<div class="bar-seg-core" style="width:${p.ff_pct}%"></div><div class="bar-seg-free" style="width:${(100 - p.ff_pct).toFixed(2)}%"></div>`;
+}
+
+function stopCamLoop() {
+  camLoopActive = false;
+  if (camLoopTimer) {
+    clearTimeout(camLoopTimer);
+    camLoopTimer = null;
+  }
+}
+
+function startCamLoop() {
+  if (camLoopActive) return;
+  const img = document.getElementById("cam-img");
+  const ov = document.getElementById("cam-overlay");
+  if (!img) return;
+  camLoopActive = true;
+  if (ov) {
+    ov.textContent = "⏳ 正在拉取 KV260 摄像头帧...";
+    ov.style.display = "flex";
+  }
+
+  const pump = () => {
+    if (!camLoopActive || activeTab !== "hetero") return;
+    img.onload = () => {
+      if (ov) ov.style.display = "none";
+      if (camLoopActive && activeTab === "hetero") {
+        camLoopTimer = setTimeout(pump, 80);
+      }
+    };
+    img.onerror = () => {
+      if (ov) {
+        ov.textContent = "📷 相机暂停或正在重连，请点击「开启相机」或切到「测试样片」";
+        ov.style.display = "flex";
+      }
+      if (camLoopActive && activeTab === "hetero") {
+        camLoopTimer = setTimeout(pump, 800);
+      }
+    };
+    img.src = "/api/camera_snapshot?t=" + Date.now();
+  };
+  pump();
+}
+
+function switchTab(id, btn) {
+  activeTab = id;
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll("button.tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + id).classList.add("active");
+  if (btn) btn.classList.add("active");
+  if (id === "hetero") {
+    startCamLoop();
+  } else {
+    stopCamLoop();
+  }
+  if (id === "switch") { refreshHalDiag(); refreshModels(); }
+  if (id === "config") { refreshModelConfig(); }
+}
+
+function setDuelPrompt(txt) {
+  document.getElementById("duel-prompt").value = txt;
+}
+
+function renderMicBars(bars) {
+  const wrap = document.getElementById("mic-bars");
+  if (!wrap.children.length) {
+    for (let i = 0; i < 24; i++) {
+      const d = document.createElement("div");
+      d.className = "mic-bar";
+      wrap.appendChild(d);
+    }
+  }
+  const ch = wrap.children;
+  for (let i = 0; i < Math.min(ch.length, bars.length); i++) {
+    ch[i].style.height = Math.max(4, Math.round(bars[i] * 36)) + "px";
+  }
+}
+
+function drawOsc(hist) {
+  const cv = document.getElementById("osc-canvas");
+  if (!cv || !hist || !hist.length) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = "#182640";
+  ctx.lineWidth = 1;
+  for (let y = 30; y < H; y += 40) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  const maxQ = Math.max(1000, ...hist.map(p => p.q || 0));
+  const maxW = Math.max(8, ...hist.map(p => p.w || 0));
+  const last = hist[hist.length - 1] || {};
+  const curQ = Number(last.q || 0);
+  const curC = Number(last.c || 0);
+  const curW = Number(last.w || 0);
+
+  const elQ = document.getElementById("osc-live-irq");
+  const elC = document.getElementById("osc-live-cpu");
+  const elW = document.getElementById("osc-live-w");
+  if (elQ) elQ.textContent = `${curQ.toFixed(0)} /s`;
+  if (elC) elC.textContent = `${curC.toFixed(1)} %`;
+  if (elW) elW.textContent = `${curW.toFixed(2)} W`;
+
+  const drawSeries = (color, getY) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    hist.forEach((pt, idx) => {
+      const x = (idx / Math.max(1, hist.length - 1)) * (W - 20) + 10;
+      const y = getY(pt);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  };
+
+  drawSeries("#10b981", p => H - 14 - ((p.q || 0) / maxQ) * (H - 30));
+  drawSeries("#f59e0b", p => H - 14 - (Math.min(100, p.c || 0) / 100) * (H - 30));
+  drawSeries("#22d3ee", p => H - 14 - ((p.w || 0) / maxW) * (H - 30));
+
+  ctx.fillStyle = "#dbeafe";
+  ctx.font = "bold 12px monospace";
+  ctx.fillText(
+    `实时: NPU中断=${curQ.toFixed(0)}/s | CPU=${curC.toFixed(1)}% | 功耗=${curW.toFixed(2)}W   (窗口峰值: IRQ=${maxQ.toFixed(0)}/s · Max=${maxW.toFixed(2)}W)`,
+    14, 18
+  );
+}
+
+function applySnapshot(data) {
+  const t = data.telemetry || {};
+  const cam = data.camera || {};
+  const mic = data.mic || {};
+  const srv = data.server || {};
+  const duel = data.duel || {};
+  const dual = data.dual || {};
+  const cma = data.cma_stage || {};
+
+  document.getElementById("k-power").textContent = `${t.power_watts ?? "--"} W`;
+  document.getElementById("k-vi").textContent = `${t.vbus_v ?? "--"} V / ${t.curr_ma ?? "--"} mA · ≈小夜灯`;
+  document.getElementById("k-temp").textContent = `${t.pl_temp_c ?? "--"} / ${t.ps_temp_c ?? "--"} °C`;
+  document.getElementById("k-volt").textContent = `VCCINT ${t.vcc_pl_v ?? "--"} V · 手摸微温`;
+  document.getElementById("k-irq").textContent = `${t.dma_irq_per_sec ?? 0} /s`;
+  document.getElementById("k-irq-tot").textContent = `累计 ${(t.dma_irq_total ?? 0).toLocaleString()} 次`;
+  document.getElementById("k-cpu").textContent = `${t.cpu_total_pct ?? "--"} %`;
+  document.getElementById("k-mem").textContent = `RAM ${t.mem_used_mb ?? "--"}/${t.mem_total_mb ?? "--"} MB`;
+  document.getElementById("k-fan").textContent = `${t.fan_pct ?? "--"} %`;
+  document.getElementById("k-fan-mode").textContent = (t.fan_remaining_sec > 0)
+    ? `pwm=${t.fan_pwm ?? "--"} (${t.fan_mode} · 剩余${t.fan_remaining_sec}s)`
+    : `pwm=${t.fan_pwm ?? "--"} (${t.fan_mode || "auto"})`;
+
+  const resModels = srv.resident_models || [];
+  const resCount = resModels.length;
+  const cmaPool = srv.cma_pool || {};
+  const poolTot = cmaPool.total_mb || t.udmabuf_mb || "--";
+  const poolUsed = cmaPool.used_weights_mb || cma.cma_loaded_mb || 0;
+  const warmingModel = srv.warming_model || "";
+
+  if (cma.active && (cma.phase === "loading_cma" || cma.phase === "restoring_cma" || cma.phase === "unloading")) {
+    document.getElementById("k-cma").textContent = cma.cma_loaded_mb ? `⏳ ${cma.cma_loaded_mb} MB` : "⏳ 载入 CMA";
+    document.getElementById("k-led").textContent = `${cma.model || "--"} (${cma.elapsed_s ?? 0}s)`;
+  } else if (srv.online && resCount > 0) {
+    document.getElementById("k-cma").textContent = `${Math.round(poolUsed)} / ${Math.round(Number(poolTot) || 0)} MB`;
+    document.getElementById("k-led").textContent = warmingModel
+      ? `已常驻 ${resCount} 款 · 预热 ${warmingModel}`
+      : `⚡ 同时常驻 ${resCount} 款 (0秒秒切)`;
+  } else {
+    document.getElementById("k-cma").textContent = `${t.udmabuf_mb ?? "--"} MB`;
+    const residentMb = cma.cma_loaded_mb ? `已驻留 ${cma.cma_loaded_mb} MB · ` : "";
+    document.getElementById("k-led").textContent = `${residentMb}${cma.model || (t.led_mode || "--")} (免重载)`;
+  }
+
+  const poolBadge = document.getElementById("pool-cma-badge");
+  if (poolBadge) {
+    if (srv.online && resCount > 0) {
+      poolBadge.textContent = warmingModel
+        ? `已常驻 ${resCount} 款 (${Math.round(poolUsed)}/${Math.round(Number(poolTot) || 0)} MB) · 🔥 后台预热 ${warmingModel}`
+        : `⚡ 已同时常驻 ${resCount} 款 (${Math.round(poolUsed)}/${Math.round(Number(poolTot) || 0)} MB · 0秒秒切)`;
+    } else {
+      poolBadge.textContent = `CMA 池 ${t.udmabuf_mb ?? "--"} MB`;
+    }
+  }
+
+  const cmaBanner = document.getElementById("cma-banner");
+  if (cmaBanner) {
+    if (cma.active) {
+      const phaseNames = {
+        unloading: "🧹 释放旧 CMA",
+        loading_cma: "📦 权重载入物理 CMA",
+        inferring_npu: "⚡ FPGA 推理中",
+        inferring_cpu: "🐢 ARM CPU 对照中",
+        restoring_cma: "🔄 恢复常驻 CMA",
+      };
+      cmaBanner.style.display = "flex";
+      document.getElementById("cma-phase-pill").textContent = phaseNames[cma.phase] || cma.phase;
+      document.getElementById("cma-model-name").textContent = cma.model || "--";
+      document.getElementById("cma-detail-text").textContent = cma.detail || "";
+      document.getElementById("cma-mb-badge").textContent = cma.cma_loaded_mb
+        ? `${cma.cma_loaded_mb} / ${cma.cma_total_mb || t.udmabuf_mb || "--"} MB`
+        : `CMA 池 ${cma.cma_total_mb || t.udmabuf_mb || "--"} MB`;
+      document.getElementById("cma-elapsed").textContent = `已耗时 ${cma.elapsed_s ?? 0}s`;
+    } else {
+      cmaBanner.style.display = "none";
+    }
+  }
+
+  document.getElementById("rail-pl").textContent = `${t.vcc_pl_v ?? "--"} V`;
+  document.getElementById("rail-ps").textContent = `${t.vcc_ps_v ?? "--"} V`;
+  document.getElementById("rail-aux").textContent = `${t.vcc_aux_v ?? "--"} V`;
+  document.getElementById("rail-ddr").textContent = `${t.vtt_ddr_v ?? "--"} V`;
+
+  document.getElementById("hdr-active-model").textContent = srv.online
+    ? (resCount > 1 ? `当前模型: ${srv.model} (+${resCount - 1}款常驻)` : `在线模型: ${srv.model}`)
+    : "v37_server 待机/切换中";
+  document.getElementById("chat-model-badge").textContent = srv.online ? srv.model : "offline";
+  syncSceneModelSelectors(srv);
+  const newSrvModel = srv.online ? (srv.model || "") : "";
+  if (newSrvModel && newSrvModel !== currentServerModelFile) {
+    currentServerModelFile = newSrvModel;
+    const mappedKey = MODEL_FILE_TO_KEY[newSrvModel] || newSrvModel;
+    const duelSel = document.getElementById("duel-model");
+    if (mappedKey && duelSel && (!duel || duel.status !== "running") && residentLlmItems.some(m => m.key === mappedKey)) {
+      duelSel.value = mappedKey;
+    }
+  } else if (!srv.online) {
+    currentServerModelFile = "";
+  }
+  updateDuelModelHint(resModels);
+
+  const kindMap = {
+    usb_2k_live: "🟢 USB 2K 实景",
+    video_sample: "🎞️ 内置测试样片",
+    video_fallback: "🎞️ 降级样片",
+  };
+  document.getElementById("cam-kind").textContent = kindMap[cam.source_kind] || (cam.source_kind || "--");
+  document.getElementById("cam-fps").textContent = `${cam.fps ?? 0} FPS`;
+  document.getElementById("cam-bright").textContent = cam.brightness ?? 0;
+  document.getElementById("cam-motion").textContent = cam.motion_score ?? 0;
+  ["usb", "sample"].forEach(m => {
+    const el = document.getElementById("src-" + m);
+    if (el) el.classList.toggle("active-opt", cam.source_mode === m);
+  });
+  const warnEl = document.getElementById("cam-light-warn");
+  if (warnEl) {
+    if (!cam.enabled) {
+      warnEl.style.display = "block";
+      warnEl.textContent = "⏸️ 相机已暂停采集，点击「开启相机」恢复视频流。";
+    } else if (cam.low_light) {
+      warnEl.style.display = "block";
+      warnEl.textContent = `⚠️ 检测到画面极暗或镜头被遮挡 (亮度 ${cam.brightness})，现在点右侧「巡检联动」将自动点亮板载物理警示灯！`;
+    } else if (cam.error) {
+      warnEl.style.display = "block";
+      warnEl.textContent = `⚠️ ${cam.error}`;
+    } else {
+      warnEl.style.display = "none";
+    }
+  }
+  const ovEl = document.getElementById("cam-overlay");
+  if (ovEl && !cam.enabled) {
+    ovEl.textContent = "⏸️ 相机已暂停";
+    ovEl.style.display = "flex";
+  }
+
+  document.getElementById("mic-db").textContent = mic.enabled ? `${mic.dbfs} (${mic.device})` : "未开启";
+  if (mic.bars) renderMicBars(mic.bars);
+
+  ["silent", "auto", "boost"].forEach(m => {
+    const el = document.getElementById("fan-" + m);
+    if (el) el.classList.toggle("active-opt", t.fan_mode === m);
+  });
+
+  if (t.history) drawOsc(t.history);
+
+  const btnOnly = document.getElementById("btn-npu-only");
+  const btnCmp = document.getElementById("btn-duel-cmp");
+  const btnStop = document.getElementById("btn-duel-stop");
+  if (duel && duel.status && duel.status !== "idle") {
+    const n = duel.npu || {}, c = duel.cpu || {};
+    const isErr = (duel.status === "error");
+    const isCompare = (duel.mode === "compare");
+    document.getElementById("npu-badge").textContent = isErr ? "error" : (n.status || "--");
+    document.getElementById("cpu-badge").textContent = (!isCompare && c.status === "skipped") ? "未运行" : (c.status || "--");
+    if (isErr && duel.error) {
+      document.getElementById("npu-text").textContent = `❌ ${duel.error}`;
+    } else if (n.text) {
+      document.getElementById("npu-text").textContent = n.text;
+    } else if (duel.status === "running" && cma.active && (cma.phase === "unloading" || cma.phase === "loading_cma" || cma.phase === "restoring_cma")) {
+      document.getElementById("npu-text").textContent = `⏳ ${cma.detail} (${cma.elapsed_s ?? 0}s)`;
+    }
+    if (c.text) document.getElementById("cpu-text").textContent = c.text;
+    document.getElementById("n-tps").textContent = n.tps ? `${n.tps} 词/s` : "--";
+    document.getElementById("n-w").textContent = n.avg_w ? `${n.avg_w} W` : "--";
+    document.getElementById("n-tpj").textContent = n.tok_per_j ? `${n.tok_per_j} tok/J` : "--";
+    document.getElementById("n-cpu").textContent = n.avg_cpu ? `${n.avg_cpu} %` : "--";
+    document.getElementById("c-tps").textContent = (isCompare && c.tps) ? `${c.tps} 词/s` : "--";
+    document.getElementById("c-w").textContent = (isCompare && c.avg_w) ? `${c.avg_w} W` : "--";
+    document.getElementById("c-tpj").textContent = (isCompare && c.tok_per_j) ? `${c.tok_per_j} tok/J` : "--";
+    document.getElementById("c-cpu").textContent = (isCompare && c.avg_cpu) ? `${c.avg_cpu} %` : "--";
+    document.getElementById("d-speedup").textContent = isCompare ? (duel.speedup_x ? `${duel.speedup_x} ×` : "-- ×") : "仅 NPU";
+    document.getElementById("d-eff").textContent = isCompare ? (duel.efficiency_x ? `${duel.efficiency_x} ×` : "-- ×") : "仅 NPU";
+    document.getElementById("d-npu-irq").textContent = (n.peak_irq_s || n.dma_irq_delta)
+      ? `${n.peak_irq_s || 0} /s (Δ${n.dma_irq_delta ?? 0})` : "-- /s";
+    document.getElementById("d-cpu-irq").textContent = (isCompare && c.status === "done")
+      ? `${c.peak_irq_s || 0} /s (Δ${c.dma_irq_delta ?? 0})` : (isCompare ? "-- /s" : "未运行");
+    const duelBusy = (duel.status === "running");
+    const dualBusy = (dual.status === "running");
+    const noLlm = (residentLlmItems.length === 0);
+    if (btnOnly) btnOnly.disabled = duelBusy || dualBusy || noLlm;
+    if (btnCmp) btnCmp.disabled = duelBusy || dualBusy || noLlm;
+    if (btnStop) {
+      btnStop.style.display = (duelBusy && isCompare && c.status === "running") ? "inline-block" : "none";
+      if (!duelBusy) btnStop.disabled = false;
+    }
+  } else {
+    const dualBusy = (dual.status === "running");
+    const noLlm = (residentLlmItems.length === 0);
+    if (btnOnly) btnOnly.disabled = dualBusy || noLlm;
+    if (btnCmp) btnCmp.disabled = dualBusy || noLlm;
+    if (btnStop) { btnStop.style.display = "none"; btnStop.disabled = false; }
+  }
+
+  const btnDual = document.getElementById("btn-dual-run");
+  const isDuelRunning = (duel.status === "running");
+  const isDualRunning = (dual.status === "running");
+  if (btnDual) btnDual.disabled = isDualRunning || isDuelRunning || (residentLlmItems.length < 2);
+  if (dual && dual.status && dual.status !== "idle") {
+    const lf = dual.left || {}, rt = dual.right || {};
+    const stBadge = document.getElementById("dm-status-badge");
+    if (stBadge) {
+      if (dual.status === "running") {
+        stBadge.className = "badge amber";
+        stBadge.textContent = `⏳ Token 级微码时分复用并发中 (${dual.elapsed_s ?? 0}s)`;
+      } else if (dual.status === "done") {
+        stBadge.className = "badge green";
+        stBadge.textContent = `✅ 并发完成 (${dual.elapsed_s ?? 0}s · 微码热切 ${dual.ctx_switches_delta ?? 0} 次)`;
+      } else if (dual.status === "error") {
+        stBadge.className = "badge red";
+        stBadge.textContent = `❌ 并发异常`;
+      }
+    }
+    document.getElementById("dm-comb-tps").textContent = dual.combined_tps ? `${dual.combined_tps} 词/s` : "-- 词/s";
+    document.getElementById("dm-ctx-sw").textContent = dual.ctx_switches_delta ? `${dual.ctx_switches_delta} 次 (<5μs)` : "-- 次";
+    document.getElementById("dm-reload").textContent = `${dual.cma_reload_mb ?? 0} MB`;
+    document.getElementById("dm-pwr-irq").textContent = dual.avg_w
+      ? `${dual.avg_w} W · ${Math.round(dual.peak_irq_s || 0)} /s`
+      : "--";
+
+    const waitHint = `⚡ FPGA 正在并发预填充输入词元（微码已热切 ${dual.ctx_switches_delta ?? 0} 次 · ${dual.elapsed_s ?? 0}s）...`;
+    if (lf.name) document.getElementById("dm-left-title").textContent = `🧠 左脑 A：${lf.name}`;
+    if (lf.quant) document.getElementById("dm-left-quant").textContent = lf.quant;
+    document.getElementById("dm-left-badge").textContent = lf.status || "--";
+    document.getElementById("dm-left-text").textContent = dual.error && !lf.text ? `❌ ${dual.error}` : (lf.text || waitHint);
+    document.getElementById("dm-left-tps").textContent = lf.tps ? `${lf.tps} 词/s` : "--";
+    document.getElementById("dm-left-ttft").textContent = lf.ttft_ms ? `${lf.ttft_ms} ms` : "-- ms";
+    document.getElementById("dm-left-toks").textContent = lf.tokens ?? 0;
+    if (lf.cma_mb) document.getElementById("dm-left-cma").textContent = `${lf.cma_mb} MB`;
+
+    if (rt.name) document.getElementById("dm-right-title").textContent = `⚡ 右脑 B：${rt.name}`;
+    if (rt.quant) document.getElementById("dm-right-quant").textContent = rt.quant;
+    document.getElementById("dm-right-badge").textContent = rt.status || "--";
+    document.getElementById("dm-right-text").textContent = dual.error && !rt.text ? `❌ ${dual.error}` : (rt.text || waitHint);
+    document.getElementById("dm-right-tps").textContent = rt.tps ? `${rt.tps} 词/s` : "--";
+    document.getElementById("dm-right-ttft").textContent = rt.ttft_ms ? `${rt.ttft_ms} ms` : "-- ms";
+    document.getElementById("dm-right-toks").textContent = rt.tokens ?? 0;
+    if (rt.cma_mb) document.getElementById("dm-right-cma").textContent = `${rt.cma_mb} MB`;
+  } else {
+    const stBadge = document.getElementById("dm-status-badge");
+    if (stBadge) {
+      if (srv.online && residentLlmItems.length < 2) {
+        stBadge.className = "badge amber";
+        stBadge.textContent = `⚠️ 当前仅 ${residentLlmItems.length} 款对话模型常驻（双脑并发需 ≥2 款）`;
+      } else {
+        stBadge.className = "badge green";
+        stBadge.textContent = resCount > 0 ? `${resCount} 模型常驻就绪 · 0 MB 重载` : `等待模型载入 CMA`;
+      }
+    }
+  }
+}
+
+function connectSSE() {
+  if (es) es.close();
+  es = new EventSource("/api/stream");
+  es.onmessage = ev => {
+    try {
+      applySnapshot(JSON.parse(ev.data));
+    } catch (e) {
+      console.error("SSE applySnapshot error:", e);
+    }
+  };
+  es.onerror = () => {
+    setTimeout(connectSSE, 2500);
+  };
+}
+
+const DUAL_PRESETS = {
+  hetero_race: {
+    btn: "dm-pre-hetero",
+    modelA: "bonsai",
+    modelB: "qwen3_int4",
+    promptA: "Autonomous patrol robot detects a corridor obstacle at 0.4m with battery at 22%. List 3 concise action steps.",
+    promptB: "Autonomous patrol robot detects a corridor obstacle at 0.4m with battery at 22%. List 3 concise action steps.",
+  },
+  robot_dual: {
+    btn: "dm-pre-robot",
+    modelA: "bonsai",
+    modelB: "qwen3_int4",
+    promptA: "Left-brain motion control: patrol dog meets 0.4m obstacle blocking narrow hallway. List 3 immediate avoidance actions.",
+    promptB: "Right-brain health monitor: battery dropped to 22% while leg motor driver reached 64C. Output 3 concise thermal & power diagnostics.",
+  },
+  grid_dual: {
+    btn: "dm-pre-grid",
+    modelA: "bonsai",
+    modelB: "qwen3_int4",
+    promptA: "Substation transformer oil temp reached 82C with light gas alarm. List 3 immediate safety isolation steps.",
+    promptB: "Generate a concise offline maintenance work order for Substation #3 transformer oil over-temperature 82C inspection.",
+  },
+};
+
+let currentDualPreset = "hetero_race";
+
+function refreshDualSideHeaders() {
+  const ma = document.getElementById("dual-model-a").value;
+  const mb = document.getElementById("dual-model-b").value;
+  const itemA = residentLlmItems.find(m => m.key === ma);
+  const itemB = residentLlmItems.find(m => m.key === mb);
+  const metaA = itemA || DUAL_MODEL_META[ma] || {};
+  const metaB = itemB || DUAL_MODEL_META[mb] || {};
+  document.getElementById("dm-left-title").textContent = ma ? `🧠 左脑 A：${metaA.name || ma}` : "🧠 左脑 A：待载入常驻对话模型";
+  document.getElementById("dm-left-quant").textContent = metaA.quant || "--";
+  document.getElementById("dm-left-cma").textContent = (itemA && itemA.cmaText) || metaA.cma || "-- MB";
+  document.getElementById("dm-right-title").textContent = mb ? `⚡ 右脑 B：${metaB.name || mb}` : "⚡ 右脑 B：待载入第 2 款对话模型";
+  document.getElementById("dm-right-quant").textContent = mb ? (metaB.quant || "--") : "--";
+  document.getElementById("dm-right-cma").textContent = mb ? ((itemB && itemB.cmaText) || metaB.cma || "-- MB") : "-- MB";
+}
+
+function onDualModelChange(changedSide) {
+  const selA = document.getElementById("dual-model-a");
+  const selB = document.getElementById("dual-model-b");
+  if (selA.value && selA.value === selB.value) {
+    const keys = residentLlmItems.map(m => m.key);
+    const alt = keys.find(k => k !== selA.value) || "";
+    if (alt) {
+      if (changedSide === "a") selB.value = alt;
+      else selA.value = alt;
+    }
+  }
+  currentDualPreset = "custom";
+  ["dm-pre-hetero", "dm-pre-robot", "dm-pre-grid"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("active-opt");
+  });
+  refreshDualSideHeaders();
+}
+
+function applyDualPreset(key) {
+  const p = DUAL_PRESETS[key];
+  if (!p) return;
+  currentDualPreset = key;
+  document.getElementById("dual-prompt-a").value = p.promptA;
+  document.getElementById("dual-prompt-b").value = p.promptB;
+  const selA = document.getElementById("dual-model-a");
+  const selB = document.getElementById("dual-model-b");
+  const keys = residentLlmItems.map(m => m.key);
+  if (keys.length >= 2) {
+    selA.value = keys.includes(p.modelA) ? p.modelA : keys[0];
+    if (keys.includes(p.modelB) && p.modelB !== selA.value) {
+      selB.value = p.modelB;
+    } else {
+      selB.value = keys.find(k => k !== selA.value) || keys[0];
+    }
+  }
+  ["dm-pre-hetero", "dm-pre-robot", "dm-pre-grid"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("active-opt", id === p.btn);
+  });
+  refreshDualSideHeaders();
+}
+
+let dualPollTimer = null;
+
+function stopDualPollFallback() {
+  if (dualPollTimer) {
+    clearInterval(dualPollTimer);
+    dualPollTimer = null;
+  }
+}
+
+function startDualPollFallback() {
+  stopDualPollFallback();
+  dualPollTimer = setInterval(async () => {
+    try {
+      const r = await fetch("/api/telemetry");
+      const snapData = await r.json();
+      applySnapshot(snapData);
+      const st = snapData && snapData.dual && snapData.dual.status;
+      if (st === "done" || st === "error" || st === "idle") {
+        stopDualPollFallback();
+      }
+    } catch (e) {}
+  }, 250);
+}
+
+async function startDualInfer() {
+  const model_a = document.getElementById("dual-model-a").value;
+  const model_b = document.getElementById("dual-model-b").value;
+  const prompt_a = document.getElementById("dual-prompt-a").value.trim();
+  const prompt_b = document.getElementById("dual-prompt-b").value.trim();
+  const max_tokens = parseInt((document.getElementById("dual-max-tokens") || {}).value || "64", 10) || 64;
+  if (!model_a || !model_b || residentLlmItems.length < 2) {
+    alert("双模型并发需要至少 2 款常驻 CMA 的对话模型，请先前往「6. 模型驻留与内存配置」载入。");
+    return;
+  }
+  if (model_a === model_b) {
+    onDualModelChange("a");
+    return;
+  }
+  const btn = document.getElementById("btn-dual-run");
+  if (btn) btn.disabled = true;
+  document.getElementById("dm-left-text").textContent = "⏳ 左脑已入队，正在同步启动 Token 级微码时分复用并发流...";
+  document.getElementById("dm-right-text").textContent = "⏳ 右脑已入队，正在同步启动 Token 级微码时分复用并发流...";
+  try {
+    const r = await fetch("/api/dual/run", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({model_a, model_b, prompt_a, prompt_b, max_tokens, preset: currentDualPreset})
+    });
+    const j = await r.json();
+    if (!j.ok) {
+      alert(j.error || "双模型并发启动失败");
+      if (btn) btn.disabled = false;
+    } else {
+      startDualPollFallback();
+    }
+  } catch (e) {
+    alert("双模型并发请求失败: " + e);
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function startDuel(mode = "npu_only") {
+  const prompt = document.getElementById("duel-prompt").value.trim();
+  const model_key = document.getElementById("duel-model").value;
+  if (!model_key) {
+    alert("当前 CMA 中没有可用的常驻对话模型，请先前往「6. 模型驻留与内存配置」载入至少 1 款对话模型。");
+    return;
+  }
+  const max_tokens = parseInt((document.getElementById("duel-max-tokens") || {}).value || "128", 10) || 128;
+  const btnOnly = document.getElementById("btn-npu-only");
+  const btnCmp = document.getElementById("btn-duel-cmp");
+  if (btnOnly) btnOnly.disabled = true;
+  if (btnCmp) btnCmp.disabled = true;
+  document.getElementById("npu-text").textContent = "⏳ 正在向 V37 FPGA NPU 下发推理...";
+  document.getElementById("cpu-text").textContent = (mode === "compare")
+    ? "⏳ 等待 NPU 完成后立即启动纯 ARM 4核 CPU 对照..."
+    : "当前为「仅 FPGA NPU 推理」模式（跳过 ARM CPU 运行，秒出结果）。";
+  try {
+    const r = await fetch("/api/duel/run", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({prompt, max_tokens, model_key, mode})
+    });
+    const j = await r.json();
+    if (!j.ok) {
+      alert(j.error || "启动失败");
+      if (btnOnly) btnOnly.disabled = false;
+      if (btnCmp) btnCmp.disabled = false;
+    }
+  } catch (e) {
+    alert("请求失败: " + e);
+    if (btnOnly) btnOnly.disabled = false;
+    if (btnCmp) btnCmp.disabled = false;
+  }
+}
+
+function playAlertBeep(kind = "warn") {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const freqs = (kind === "warn") ? [880, 660, 880] : [587, 784];
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = (kind === "warn") ? "square" : "sine";
+      osc.frequency.value = f;
+      const tStart = ctx.currentTime + idx * 0.14;
+      gain.gain.setValueAtTime(0.08, tStart);
+      gain.gain.exponentialRampToValueAtTime(0.001, tStart + 0.11);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(tStart);
+      osc.stop(tStart + 0.12);
+    });
+    setTimeout(() => { try { ctx.close(); } catch (e) {} }, 600);
+  } catch (e) {}
+}
+
+function speakReceipt(text) {
+  try {
+    if (!window.speechSynthesis || !text) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).slice(0, 140));
+    u.lang = "zh-CN";
+    u.rate = 1.08;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+async function setFan(mode, speed_pct = null, duration_sec = null) {
+  const body = {mode};
+  if (speed_pct !== null) body.speed_pct = speed_pct;
+  if (duration_sec !== null) body.duration_sec = duration_sec;
+  const r = await fetch("/api/hw/fan", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json();
+  document.getElementById("fan-feedback").textContent = j.ok
+    ? `✅ 风扇已设 ${j.mode} (${j.speed_pct ?? "--"}%, PWM=${j.pwm})${j.auto_revert_sec ? `，${j.auto_revert_sec}秒后自动还原保护` : (j.mode !== "auto" ? "，持续保持（含55°C过温保护）" : "")}`
+    : `⚠️ ${j.error}`;
+}
+
+function setCustomFan() {
+  const pct = parseInt((document.getElementById("fan-custom-pct") || {}).value || "50", 10);
+  const sec = parseInt((document.getElementById("fan-custom-sec") || {}).value || "30", 10);
+  const mode = pct === 0 ? "silent" : (pct >= 100 ? "boost" : "custom");
+  setFan(mode, pct, isNaN(sec) ? 30 : sec);
+}
+
+async function setLed(mode, delay_on_ms = null, delay_off_ms = null) {
+  const body = {mode};
+  if (delay_on_ms !== null) body.delay_on_ms = delay_on_ms;
+  if (delay_off_ms !== null) body.delay_off_ms = delay_off_ms;
+  await fetch("/api/hw/led", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+}
+
+async function cameraUvc(payload) {
+  try {
+    const r = await fetch("/api/camera/uvc", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+    const j = await r.json();
+    if (!j.ok && j.error) {
+      alert("摄像头参数调节失败: " + j.error);
+    }
+  } catch (e) {}
+}
+
+async function toggleCamera(enabled) {
+  await fetch("/api/camera/toggle", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({enabled})});
+  if (enabled && activeTab === "hetero") {
+    stopCamLoop();
+    startCamLoop();
+  } else if (!enabled) {
+    stopCamLoop();
+    const ov = document.getElementById("cam-overlay");
+    if (ov) { ov.textContent = "⏸️ 相机已暂停"; ov.style.display = "flex"; }
+  }
+}
+
+async function switchCameraSource(mode) {
+  const r = await fetch("/api/camera/source", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({mode})});
+  const j = await r.json();
+  if (!j.ok) {
+    alert(j.error || "切换视频源失败");
+    return;
+  }
+  if (activeTab === "hetero") {
+    stopCamLoop();
+    setTimeout(startCamLoop, 250);
+  }
+}
+
+async function toggleMic(enabled) {
+  await fetch("/api/mic/toggle", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({enabled})});
+}
+
+let patrolBusy = false;
+let patrolLoopTimer = null;
+let lastPatrolScenario = "robotics";
+
+function togglePatrolLoop() {
+  if (patrolLoopTimer) {
+    clearInterval(patrolLoopTimer);
+    patrolLoopTimer = null;
+  }
+  const chk = document.getElementById("patrol-loop");
+  if (chk && chk.checked) {
+    if (activeTab === "hetero" && !patrolBusy) {
+      runPatrol(lastPatrolScenario);
+    }
+    patrolLoopTimer = setInterval(() => {
+      const c = document.getElementById("patrol-loop");
+      if (!c || !c.checked) {
+        clearInterval(patrolLoopTimer);
+        patrolLoopTimer = null;
+        return;
+      }
+      if (activeTab === "hetero" && !patrolBusy) {
+        runPatrol(lastPatrolScenario);
+      }
+    }, 6000);
+  }
+}
+
+async function runPatrol(scenario, simulate = "") {
+  if (patrolBusy) return;
+  patrolBusy = true;
+  lastPatrolScenario = scenario || lastPatrolScenario || "robotics";
+  const b1 = document.getElementById("btn-patrol-rob");
+  const b2 = document.getElementById("btn-patrol-xc");
+  const b3 = document.getElementById("btn-patrol-drill");
+  const out = document.getElementById("patrol-out");
+  const actBox = document.getElementById("patrol-action-box");
+  const senseEl = document.getElementById("patrol-sense");
+  const tpsEl = document.getElementById("patrol-tps");
+  const irqEl = document.getElementById("patrol-irq");
+  const autoAct = !!document.getElementById("patrol-actuate").checked;
+  if (b1) b1.disabled = true;
+  if (b2) b2.disabled = true;
+  if (b3) b3.disabled = true;
+  actBox.className = "action-banner";
+  actBox.textContent = "⏳ 正在瞬时采集视觉/声学/温压传感并触发物理外设联动...";
+  out.textContent = "⏳ 正在融合实时相机亮度/对比度、USB 麦克风声压与芯片结温...";
+  try {
+    const r = await fetch("/api/patrol/stream", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({scenario: lastPatrolScenario, auto_actuate: autoAct, simulate})
+    });
+    if (!r.ok || !r.body) {
+      throw new Error(`HTTP ${r.status}`);
+    }
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    let headerBlock = "";
+    let llmAcc = "";
+    while (true) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, {stream: true});
+      const parts = buf.split("\n\n");
+      buf = parts.pop() || "";
+      for (const part of parts) {
+        const ln = part.trim();
+        if (!ln.startsWith("data:")) continue;
+        const ev = JSON.parse(ln.slice(5).trim());
+        if (ev.stage === "error" || ev.ok === false) {
+          actBox.className = "action-banner warn";
+          actBox.textContent = `⚠️ ${ev.error || "巡检失败"}`;
+          out.textContent = ev.error || "巡检失败";
+          continue;
+        }
+        if (ev.stage === "actuated") {
+          const s = ev.sensors || {};
+          const isWarn = (ev.alert_level === "warn" || s.low_light);
+          actBox.className = isWarn ? "action-banner warn" : "action-banner";
+          actBox.textContent = `🔧 硬件自动闭环 (${ev.actuate_ms ?? 0}ms)：${ev.hardware_action}`;
+          if (isWarn && (document.getElementById("patrol-sound") || {}).checked) {
+            playAlertBeep("warn");
+          }
+          const dbTxt = (s.mic_dbfs !== null && s.mic_dbfs !== undefined) ? `${s.mic_dbfs}dB` : "--";
+          senseEl.textContent = `Y=${s.brightness} | ${dbTxt} | ${s.pl_temp_c}°C`;
+          tpsEl.textContent = "⚡ 流式研判中...";
+          headerBlock = `[场景] ${ev.scene_label}\n${ev.fusion_summary}\n\n【常驻大模型实时研判 (${ev.model})】\n`;
+          out.textContent = headerBlock + "⏳ 正在命中 Prefix Cache 生成决策...";
+        } else if (ev.stage === "delta") {
+          llmAcc += (ev.piece || "");
+          out.textContent = headerBlock + llmAcc;
+          if (ev.tps > 0) {
+            tpsEl.textContent = `${ev.tps} 词/s (${ev.tokens} tok)`;
+          }
+        } else if (ev.stage === "done") {
+          const s = ev.sensors || {};
+          actBox.className = (ev.alert_level === "warn" || s.low_light) ? "action-banner warn" : "action-banner";
+          actBox.textContent = `🔧 硬件自动闭环：${ev.hardware_action}`;
+          out.textContent = `[场景] ${ev.scene_label}\n${ev.ai_report}`;
+          const dbTxt = (s.mic_dbfs !== null && s.mic_dbfs !== undefined) ? `${s.mic_dbfs}dB` : "--";
+          senseEl.textContent = `Y=${s.brightness} | ${dbTxt} | ${s.pl_temp_c}°C`;
+          tpsEl.textContent = `${ev.tps} 词/s (${ev.total_loop_s ?? ev.elapsed_s}s)`;
+          irqEl.textContent = `Δ${ev.dma_irq_delta} 次`;
+        }
+      }
+    }
+  } catch (e) {
+    actBox.className = "action-banner warn";
+    actBox.textContent = "❌ 巡检通信异常: " + e;
+    out.textContent = "❌ 请求失败: " + e;
+  } finally {
+    patrolBusy = false;
+    if (b1) b1.disabled = false;
+    if (b2) b2.disabled = false;
+    if (b3) b3.disabled = false;
+  }
+}
+
+async function runOrtDiag() {
+  const box = document.getElementById("ort-out");
+  const sum = document.getElementById("ort-summary");
+  const btn = document.getElementById("btn-ort");
+  btn.disabled = true;
+  sum.className = "action-banner warn";
+  sum.textContent = "⏳ 正在短暂切换 CMA 空间并调用 libv37_ort_ep.so 执行 ONNX 算子硬件切分验收（完成后自动恢复常驻大模型）...";
+  try {
+    const r = await fetch("/api/ort_ep/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({iters: 5})});
+    const j = await r.json();
+    box.textContent = JSON.stringify(j, null, 2);
+    if (j.ok) {
+      const st = j.stats || {};
+      const simPct = (Number(j.cosine_sim || 0) * 100).toFixed(2);
+      document.getElementById("ort-cos").textContent = `${simPct}% ✅`;
+      document.getElementById("ort-hw-calls").textContent = `${st.hw_linear_calls ?? "--"} 次`;
+      document.getElementById("ort-neon-calls").textContent = `${st.neon_norm_calls ?? "--"} 次`;
+      document.getElementById("ort-ms").textContent = `${j.v37_ms ?? "--"} ms / Δ${j.dma_irq_delta ?? 0}`;
+      sum.className = "action-banner";
+      sum.textContent = `✅ ONNX 标准插件验收通过：真实 64 帧板卡传感器输入下，FPGA INT4 矩阵层 (${st.hw_linear_calls}次) + ARM NEON (${st.neon_norm_calls}次) 与纯 FP32 黄金参考一致度达 ${simPct}%！`;
+    } else {
+      sum.className = "action-banner warn";
+      sum.textContent = `⚠️ 验收失败：${j.error}`;
+    }
+  } catch (e) {
+    box.textContent = "Error: " + e;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function refreshHalDiag() {
+  const r = await fetch("/api/hal_diag");
+  const d = await r.json();
+  const topo = d.topology || {}, feat = d.features || {}, cma = d.cma || {}, dna = d.board_dna || {}, lic = d.license || {};
+  document.getElementById("hal-sim-badge").textContent = topo.is_simulated === 0 ? "HW REAL (实机硬件)" : "SIMULATED";
+  document.getElementById("hal-topo").textContent = `${topo.lanes}x${topo.pe_per_lane} PE (${topo.dma_channels} DMA)`;
+  document.getElementById("hal-feat").textContent = feat.feat_compute || "--";
+  document.getElementById("hal-dma").textContent = `40bit=${cma.is_40bit_dma} / UIO=${cma.uio_irq_active}`;
+  document.getElementById("hal-cma").textContent = cma.total_bytes ? `${Math.round(cma.total_bytes/1048576)} MB` : "--";
+  document.getElementById("hal-dna").textContent = dna.dna || "--";
+  document.getElementById("hal-lic").textContent = `${lic.sku || "--"} (valid=${lic.valid})`;
+}
+
+async function refreshModels() {
+  const r = await fetch("/api/models");
+  const d = await r.json();
+  const wrap = document.getElementById("model-cards");
+  wrap.innerHTML = "";
+  (d.models || []).forEach(m => {
+    const card = document.createElement("div");
+    card.className = "model-card" + (m.active_in_server ? " active" : "");
+    let statusBadge = `<span class="badge amber">未放置文件</span>`;
+    if (m.available) {
+      if (m.active_in_server) {
+        statusBadge = `<span class="badge green">🟢 当前激活 · CMA ${m.cma_mb || "--"} MB</span>`;
+      } else if (m.resident_in_cma) {
+        const ramTxt = m.is_embedding ? "免词表驻留" : (m.vocab_in_ram ? "词表锁RAM" : "词表待预热");
+        statusBadge = `<span class="badge cyan">⚡ 已常驻 CMA (${m.cma_mb || "--"} MB · ${ramTxt})</span>`;
+      } else if (m.warming) {
+        statusBadge = `<span class="badge purple">🔥 后台预热进 CMA...</span>`;
+      } else {
+        statusBadge = `<span class="badge">未载入（预计 ${m.cma_mb || "--"} MB CMA）</span>`;
+      }
+    }
+    let actionBtn = "";
+    if (m.available) {
+      if (m.mode_type === "embedding") {
+        actionBtn = m.resident_in_cma
+          ? `<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-sec" onclick="runEmbedDemo()">🧬 一键验语义向量</button><button class="btn-sec" onclick="cfgUnloadOne('${m.filename}','${m.name}')">🗑️ 卸载</button></div>`
+          : `<button class="btn-sec" onclick="cfgLoadOne('${m.filename}', false)">📥 载入 CMA</button>`;
+      } else if (m.active_in_server) {
+        actionBtn = `<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-sec active-opt" disabled>✅ 当前激活服务中</button><button class="btn-sec" onclick="cfgUnloadOne('${m.filename}','${m.name}')">🗑️ 卸载</button></div>`;
+      } else if (m.resident_in_cma) {
+        actionBtn = `<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn" style="padding:7px 12px;font-size:12.5px;" onclick="switchModel('${m.key}')">⚡ 瞬时切换</button><button class="btn-sec" onclick="cfgUnloadOne('${m.filename}','${m.name}')">🗑️ 卸载</button></div>`;
+      } else {
+        actionBtn = `<button class="btn-sec" onclick="cfgLoadOne('${m.filename}', true)">📥 无停机载入并常驻 CMA</button>`;
+      }
+    }
+    card.innerHTML = `
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;">
+          <strong>${m.name}</strong>${statusBadge}
+        </div>
+        <div style="font-size:12px;color:var(--cyan);">${m.quant}</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">${m.desc} · 磁盘 ${m.size_mb} MB · 词表 ${m.vocab_warm_mb || 0} MB</div>
+      </div>
+      <div>${actionBtn}</div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+async function switchModel(key) {
+  const out = document.getElementById("chat-out");
+  out.textContent = `⏳ 正在切换至 ${key}（若已同时常驻物理 CMA 则 0.00 秒瞬时完成）...`;
+  try {
+    const r = await fetch("/api/model/switch", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({model_key: key})});
+    const j = await r.json();
+    if (j.ok) {
+      const h = j.health || {};
+      if (h && h.resident_models) {
+        syncSceneModelSelectors(h);
+        if (h.model) currentServerModelFile = h.model;
+        updateDuelModelHint(h.resident_models);
+      }
+      const swNote = j.zero_reload
+        ? `⚡ 0 秒瞬时切换完成！（物理切换耗时 ${j.switch_ms} ms · 零重载！）`
+        : `✅ 已无停机载入并常驻共享 CMA！`;
+      out.textContent = `${swNote}\n当前激活模型: ${h.model || key} (${h.family || ""}) · 当前共 ${(h.resident_models || []).length} 款模型同时常驻 CMA！`;
+    } else {
+      out.textContent = `❌ 切换失败: ${j.error}`;
+    }
+  } catch (e) {
+    out.textContent = "❌ 切换请求异常: " + e;
+  } finally {
+    refreshModels();
+  }
+}
+
+async function runQwenInt4() {
+  const prompt = document.getElementById("chat-prompt").value.trim() || "Offline edge controller check: list 3 advantages of zero-fan AI.";
+  const out = document.getElementById("chat-out");
+  const btn = document.getElementById("btn-qwen-int4");
+  if (btn) btn.disabled = true;
+  out.textContent = "⏳ 正在通过常驻 v37_server 运行 Qwen3-0.6B (Mode 1 对称 INT4，若未驻留将先自动载入 CMA)...";
+  try {
+    const r = await fetch("/api/int4/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({prompt, max_tokens: 128})});
+    const j = await r.json();
+    if (j.ok) {
+      out.textContent = `> 模型: ${j.model} (${j.quant})\n> 速度: ${j.tps} 词/s | 总耗时: ${j.elapsed_s}s | 硬件中断 Δ${j.dma_irq_delta}\n\n${j.output}`;
+    } else {
+      out.textContent = `❌ INT4 运行失败: ${j.error}`;
+    }
+  } catch (e) {
+    out.textContent = "❌ INT4 运行异常: " + e;
+  } finally {
+    if (btn) btn.disabled = false;
+    refreshModels();
+  }
+}
+
+async function runEmbedDemo() {
+  const out = document.getElementById("chat-out");
+  const btn = document.getElementById("btn-embed-demo");
+  if (btn) btn.disabled = true;
+  out.textContent = "⏳ 正在通过常驻 v37_server 运行 BitNet-Embed-270M 提取 3 条工业/对照文本的 640 维语义向量...";
+  try {
+    const r = await fetch("/api/embed/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({})});
+    const j = await r.json();
+    if (j.ok) {
+      const ts = j.texts || [];
+      out.textContent =
+        `✅ 端侧语义表征向量提取成功（不切走当前对话主模型！）\n` +
+        `> 模型: ${j.model} (${j.quant})\n` +
+        `> 输出维度: ${j.dim} 维 | L2 范数: [${(j.l2_norms || []).join(", ")}] | 耗时: ${j.elapsed_ms} ms | 硬件中断 Δ${j.dma_irq_delta}\n\n` +
+        `[句 0 告警主句] ${ts[0] || ""}\n` +
+        `[句 1 同义告警] ${ts[1] || ""}\n` +
+        `[句 2 无关对照] ${ts[2] || ""}\n\n` +
+        `📊 余弦相似度判别结果：\n` +
+        `  • 同类语义相似度 (句0 vs 句1) = ${j.sim_related}\n` +
+        `  • 异类语义相似度 (句0 vs 句2) = ${j.sim_unrelated}\n` +
+        `  • 句0 前8维特征向量样本 = [${(j.preview_vec0 || []).join(", ")}]`;
+    } else {
+      out.textContent = `❌ Embedding 提取失败: ${j.error}`;
+    }
+  } catch (e) {
+    out.textContent = "❌ Embedding 请求异常: " + e;
+  } finally {
+    if (btn) btn.disabled = false;
+    refreshModels();
+  }
+}
+
+async function runLiveChat() {
+  const prompt = document.getElementById("chat-prompt").value.trim();
+  const out = document.getElementById("chat-out");
+  const btn = document.getElementById("btn-live-chat");
+  if (btn) btn.disabled = true;
+  let accChat = "";
+  out.textContent = `> Q: ${prompt}\n\n`;
+  try {
+    const resp = await fetch("/api/chat/stream", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({prompt, max_tokens: 128})});
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    while (true) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, {stream: true});
+      const parts = buf.split("\n\n");
+      buf = parts.pop() || "";
+      for (const part of parts) {
+        const ln = part.trim();
+        if (!ln.startsWith("data:")) continue;
+        const ev = JSON.parse(ln.slice(5).trim());
+        if (ev.piece) {
+          accChat += ev.piece;
+          const clean = accChat.replace(/^\s*<think>\s*<\/think>\s*/, "");
+          out.textContent = `> Q: ${prompt}\n\n${clean}`;
+        }
+        if (ev.done) out.textContent += `\n\n[实测完成: ${ev.tokens} tokens, 纯解码 ${ev.tps} 词/秒]`;
+        if (ev.error) out.textContent += `\n[Error: ${ev.error}]`;
+      }
+    }
+  } catch (e) {
+    out.textContent += `\n[Stream Error: ${e}]`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function runAgent(preset) {
+  if (preset) document.getElementById("agent-input").value = preset;
+  const instruction = document.getElementById("agent-input").value.trim();
+  const box = document.getElementById("agent-out");
+  const hum = document.getElementById("agent-human");
+  const humT = document.getElementById("agent-human-title");
+  const humB = document.getElementById("agent-human-body");
+  const humN = document.getElementById("agent-human-note");
+  const btn = document.getElementById("btn-agent");
+  if (btn) btn.disabled = true;
+  hum.className = "action-banner";
+  if (humT) humT.textContent = "⏳ 端侧 AI 正在理解您的自然语言指令并控制 KV260 外设...";
+  if (humB) humB.textContent = "首次加载工具目录词元后会自动驻留物理 KV Cache，后续操作极快且几乎不占 CPU。";
+  try {
+    const r = await fetch("/api/agent/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({instruction})});
+    const j = await r.json();
+    box.textContent = JSON.stringify(j, null, 2);
+    const tc = j.tool_call || {};
+    const steps = Array.isArray(j.steps) ? j.steps : [];
+    const nameMap = {
+      control_cooling_fan: "无级 PWM 风扇",
+      set_board_led: "DS35 物理灯",
+      control_camera: "摄像头/云台调控",
+      inspect_camera_scene: "读取视觉摄像头",
+      inspect_microphone_audio: "USB 麦克风采音",
+      switch_resident_model: "秒切常驻模型",
+      run_edge_task: "触发专项巡检/ONNX",
+      get_board_telemetry: "读取传感器体检",
+    };
+    const toolLabel = steps.length > 1
+      ? `协同执行 ${steps.length} 步`
+      : (nameMap[tc.name] || tc.name || "--");
+    document.getElementById("ag-tool").textContent = toolLabel;
+    document.getElementById("ag-lat").textContent = j.llm_latency_ms ? `${j.llm_latency_ms} ms` : "--";
+    document.getElementById("ag-ok").textContent = j.ok ? "✅ 已生效" : "❌ 失败";
+    if (humT) humT.textContent = j.human_title || `✅ 已执行动作：${toolLabel}`;
+    if (humB) humB.textContent = j.human_summary || "";
+    if (humN) humN.textContent = (j.human_detail || "") + (j.llm_latency_ms ? ` （本次端侧响应 ${j.llm_latency_ms} ms · ${j.agent_model || "NPU"}）` : "");
+    if ((document.getElementById("agent-speak") || {}).checked) {
+      speakReceipt(j.speech_text || j.human_title || "");
+    }
+  } catch (e) {
+    box.textContent = "❌ Agent 请求异常: " + e;
+    hum.className = "action-banner warn";
+    if (humT) humT.textContent = "❌ 控制请求异常";
+    if (humB) humB.textContent = String(e);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function populateSnippets() {
+  const host = window.location.hostname || "localhost";
+  const apiBase = `http://${host}:8081/v1`;
+  document.getElementById("snippet-curl").textContent =
+`curl -s ${apiBase}/chat/completions \\
+  -H "Content-Type: application/json" \\
+  -d '{"messages":[{"role":"user","content":"Hello V37!"}],"max_tokens":32}'`;
+
+  document.getElementById("snippet-py").textContent =
+`from openai import OpenAI
+client = OpenAI(base_url="${apiBase}", api_key="v37-edge")
+resp = client.chat.completions.create(
+    model="v37-local",
+    messages=[{"role": "user", "content": "Why FPGA for Edge AI?"}],
+    max_tokens=48,
+)
+print(resp.choices[0].message.content)`;
+}
+
+let cfgSnapshot = null;
+let cfgSelectedSet = new Set();
+
+function renderCfgBarsAndAlerts() {
+  if (!cfgSnapshot) return;
+  const models = cfgSnapshot.models || [];
+  const cmaPool = cfgSnapshot.cma_pool || {};
+  const vocabPool = cfgSnapshot.vocab_ram_pool || {};
+  const sysRam = cfgSnapshot.system_ram || {};
+  const cmaTotal = Number(cmaPool.total_mb || 1600) || 1600;
+  const cmaSafeLimit = Math.max(0, cmaTotal - 16.0);
+  const vBudget = Number(vocabPool.budget_mb || 860) || 860;
+
+  const picked = models.filter(m => m.available && cfgSelectedSet.has(m.filename));
+  const cmaWeights = picked.reduce((acc, m) => acc + Number(m.cma_mb || 0), 0);
+  const ioOverhead = picked.length * 5.6;
+  const cmaNeed = cmaWeights + ioOverhead;
+  const vocabNeed = picked.reduce((acc, m) => acc + Number(m.vocab_warm_mb || 0), 0);
+  const hasLlm = picked.some(m => !m.is_embedding);
+
+  const cmaExceed = cmaNeed > cmaSafeLimit;
+  const vocabExceed = vocabNeed > vBudget;
+
+  const cmaPct = Math.min(100, (cmaNeed * 100.0) / Math.max(1, cmaTotal));
+  const cmaBar = document.getElementById("cfg-cma-bar");
+  const cmaTxt = document.getElementById("cfg-cma-txt");
+  if (cmaBar && cmaTxt) {
+    cmaBar.innerHTML = `<div class="bar-seg" style="width:${cmaPct.toFixed(1)}%;background:${cmaExceed ? "#ef4444" : "#3b82f6"}"></div>` +
+      `<div class="bar-seg" style="width:${(100 - cmaPct).toFixed(1)}%;background:rgba(16,185,129,0.22)"></div>`;
+    cmaTxt.textContent = `${cmaNeed.toFixed(1)} / ${cmaTotal.toFixed(1)} MB (${cmaExceed ? "❌ 超限" : "✅ 安全"})`;
+    cmaTxt.style.color = cmaExceed ? "#fca5a5" : "#6ee7b7";
+  }
+  const cmaSub = document.getElementById("cfg-cma-sub");
+  if (cmaSub) {
+    cmaSub.textContent = `当前实机已在池: ${cmaPool.used_weights_mb ?? 0} MB · 剩余空闲 ${cmaPool.free_mb ?? "--"} MB（已选权重 ${cmaWeights.toFixed(1)} MB + DMA 缓冲约 ${ioOverhead.toFixed(1)} MB）`;
+  }
+
+  const vPct = Math.min(100, (vocabNeed * 100.0) / Math.max(1, vBudget));
+  const vBar = document.getElementById("cfg-vocab-bar");
+  const vTxt = document.getElementById("cfg-vocab-txt");
+  if (vBar && vTxt) {
+    vBar.innerHTML = `<div class="bar-seg" style="width:${vPct.toFixed(1)}%;background:${vocabExceed ? "#f59e0b" : "#10b981"}"></div>` +
+      `<div class="bar-seg" style="width:${(100 - vPct).toFixed(1)}%;background:rgba(148,163,184,0.16)"></div>`;
+    vTxt.textContent = `${vocabNeed.toFixed(1)} / ${vBudget.toFixed(1)} MB (${vocabExceed ? "⚠️ 超预算" : "✅ 全锁RAM"})`;
+    vTxt.style.color = vocabExceed ? "#fcd34d" : "#6ee7b7";
+  }
+  const ramSub = document.getElementById("cfg-ram-sub");
+  if (ramSub) {
+    ramSub.textContent = `实机总内存 ${sysRam.total_mb ?? "--"} MB · 当前已锁定词表 ${vocabPool.used_warm_mb ?? 0} MB · 系统富余 MemAvailable ≈ ${sysRam.available_mb ?? "--"} MB`;
+  }
+
+  const primSel = document.getElementById("cfg-primary-select");
+  if (primSel) {
+    const prevVal = primSel.value;
+    primSel.innerHTML = "";
+    picked.filter(m => !m.is_embedding).forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.filename;
+      opt.textContent = m.name;
+      primSel.appendChild(opt);
+    });
+    if ([...primSel.options].some(o => o.value === prevVal)) {
+      primSel.value = prevVal;
+    } else {
+      const act = picked.find(m => m.active_in_server && !m.is_embedding);
+      if (act) primSel.value = act.filename;
+    }
+  }
+
+  const alertBox = document.getElementById("cfg-alert-box");
+  if (alertBox) {
+    if (picked.length === 0) {
+      alertBox.className = "action-banner err";
+      alertBox.textContent = "❌ 请至少勾选 1 个模型后再应用。";
+    } else if (cmaExceed && vocabExceed) {
+      alertBox.className = "action-banner err";
+      alertBox.textContent = `❌ 同时超出物理 CMA 上限（预计 ${cmaNeed.toFixed(1)} MB > ${cmaSafeLimit.toFixed(1)} MB，超 ${(cmaNeed - cmaSafeLimit).toFixed(1)} MB）且 ⚠️ 超出词表 RAM 预算（预计 ${vocabNeed.toFixed(1)} MB > ${vBudget.toFixed(1)} MB）！强行加载将触发层权重回退 CPU 或 LRU 挤出，且切换大词表模型需重读 SD 卡 20~30 秒。`;
+    } else if (cmaExceed) {
+      alertBox.className = "action-banner err";
+      alertBox.textContent = `❌ 超过物理 CMA 显存池容量：所选模型预计需要 ${cmaNeed.toFixed(1)} MB CMA，超出安全上限 ${cmaSafeLimit.toFixed(1)} MB 约 ${(cmaNeed - cmaSafeLimit).toFixed(1)} MB！强行加载将导致部分模型层回退 CPU 或自动挤出已有模型。`;
+    } else if (vocabExceed) {
+      alertBox.className = "action-banner warn";
+      alertBox.textContent = `⚠️ 词表无法全部常驻系统内存：所选模型 CPU 词表（LM_HEAD）共需 ${vocabNeed.toFixed(1)} MB，超出 4GB 板卡页缓存预算 ${vBudget.toFixed(1)} MB 约 ${(vocabNeed - vBudget).toFixed(1)} MB。FPGA 权重仍可完整驻留 CMA（${cmaNeed.toFixed(1)} / ${cmaTotal.toFixed(1)} MB），但跨大词表模型切换或并发时会触发释放旧词表并从 SD 卡重读（每次切模约等待 20~30 秒）。`;
+    } else if (!hasLlm) {
+      alertBox.className = "action-banner warn";
+      alertBox.textContent = "ℹ️ 当前仅勾选了向量检索模型，如需使用 OpenAI 对话或双模型并发测试，请至少同时勾选 1 款对话大语言模型。";
+    } else {
+      alertBox.className = "action-banner";
+      alertBox.textContent = `✅ 最优无阻塞配置：所选 ${picked.length} 款模型（CMA ${cmaNeed.toFixed(1)} / ${cmaTotal.toFixed(1)} MB，词表 ${vocabNeed.toFixed(1)} / ${vBudget.toFixed(1)} MB）可 100% 同驻 CMA 且词表全锁 RAM，模型热切与双模并发均为 <1 ms 零读 SD 卡！`;
+    }
+  }
+}
+
+function recalcModelSelection() {
+  document.querySelectorAll(".cfg-chk").forEach(cb => {
+    const fn = cb.getAttribute("data-fn");
+    if (!fn) return;
+    if (cb.checked) cfgSelectedSet.add(fn);
+    else cfgSelectedSet.delete(fn);
+  });
+  renderCfgBarsAndAlerts();
+}
+
+function renderCfgTable() {
+  const tb = document.getElementById("cfg-model-tbody");
+  if (!tb || !cfgSnapshot) return;
+  const models = cfgSnapshot.models || [];
+  tb.innerHTML = "";
+  models.forEach(m => {
+    const tr = document.createElement("tr");
+    const chk = cfgSelectedSet.has(m.filename) ? "checked" : "";
+    const dis = m.available ? "" : "disabled";
+    let stHtml = `<span class="badge amber">磁盘未放置</span>`;
+    if (m.available) {
+      if (m.active_in_server) {
+        stHtml = `<span class="badge green">🟢 激活 · CMA + ${m.vocab_in_ram ? "RAM锁词表" : "按需读词"}</span>`;
+      } else if (m.resident_in_cma) {
+        const vTag = m.is_embedding ? "免词表预热" : (m.vocab_in_ram ? "词表已在RAM" : "词表未驻RAM");
+        stHtml = `<span class="badge cyan">⚡ 常驻CMA · ${vTag}</span>`;
+      } else {
+        stHtml = `<span class="badge">⚪ 未载入（仅磁盘）</span>`;
+      }
+    }
+    let ops = "--";
+    if (m.available) {
+      if (m.resident_in_cma) {
+        const swBtn = (!m.is_embedding && !m.active_in_server)
+          ? `<button class="btn" style="padding:4px 9px;font-size:11.5px;" onclick="cfgActivateOne('${m.key}')">⚡ 激活</button> `
+          : "";
+        ops = `${swBtn}<button class="btn-sec" style="padding:4px 9px;font-size:11.5px;border-color:rgba(239,68,68,0.45);color:#fca5a5;" onclick="cfgUnloadOne('${m.filename}','${m.name}')">🗑️ 卸载</button>`;
+      } else {
+        ops = `<button class="btn-sec" style="padding:4px 9px;font-size:11.5px;" onclick="cfgLoadOne('${m.filename}', ${m.is_embedding ? "false" : "true"})">📥 载入 CMA</button>`;
+      }
+    }
+    tr.innerHTML = `
+      <td style="text-align:center;"><input type="checkbox" class="cfg-chk" data-fn="${m.filename}" ${chk} ${dis} onchange="recalcModelSelection()" /></td>
+      <td><strong>${m.name}</strong><div style="font-size:11px;color:var(--muted);">${m.filename}</div></td>
+      <td>${m.quant}</td>
+      <td><strong>${m.cma_mb || 0} MB</strong></td>
+      <td>${m.is_embedding ? '<span style="color:var(--muted)">0 MB (Embed)</span>' : `<strong>${m.vocab_warm_mb || 0} MB</strong>`}</td>
+      <td>${m.size_mb || 0} MB</td>
+      <td>${stHtml}</td>
+      <td>${ops}</td>
+    `;
+    tb.appendChild(tr);
+  });
+  renderCfgBarsAndAlerts();
+}
+
+async function refreshModelConfig(preserveCheckboxes = false) {
+  try {
+    const r = await fetch("/api/models/config");
+    const j = await r.json();
+    cfgSnapshot = j;
+    if (!preserveCheckboxes) {
+      cfgSelectedSet = new Set((j.models || []).filter(m => m.resident_in_cma).map(m => m.filename));
+    }
+    const bootBadge = document.getElementById("cfg-boot-badge");
+    if (bootBadge) {
+      bootBadge.className = j.custom_boot_saved ? "badge cyan" : "badge green";
+      bootBadge.textContent = j.custom_boot_saved
+        ? `开机默认: 自定义 ${(j.boot_default_files || []).length} 模型`
+        : `开机默认: 出厂 3 模型 (Bonsai + Qwen3 + Embed)`;
+    }
+    renderCfgTable();
+  } catch (e) {
+    const ab = document.getElementById("cfg-alert-box");
+    if (ab) ab.textContent = "❌ 读取模型配置失败: " + e;
+  }
+}
+
+function applyCfgPreset(kind) {
+  if (!cfgSnapshot) return;
+  const models = (cfgSnapshot.models || []).filter(m => m.available);
+  if (kind === "factory") {
+    cfgSelectedSet = new Set(models.filter(m => ["bonsai", "qwen3_int4", "bitnet_embed"].includes(m.key)).map(m => m.filename));
+  } else if (kind === "falcon_fast") {
+    cfgSelectedSet = new Set(models.filter(m => ["falcon3", "qwen3_int4", "bitnet_embed"].includes(m.key)).map(m => m.filename));
+  } else if (kind === "all5") {
+    cfgSelectedSet = new Set(models.filter(m => ["falcon3", "bonsai", "bitnet", "qwen3_int4", "bitnet_embed"].includes(m.key)).map(m => m.filename));
+  }
+  renderCfgTable();
+}
+
+function _confirmProjectedLoad(targetFilename) {
+  if (!cfgSnapshot) return true;
+  const models = cfgSnapshot.models || [];
+  const cmaTotal = Number((cfgSnapshot.cma_pool || {}).total_mb || 1600) || 1600;
+  const vBudget = Number((cfgSnapshot.vocab_ram_pool || {}).budget_mb || 860) || 860;
+  const nextItems = models.filter(m => m.available && (m.resident_in_cma || m.filename === targetFilename));
+  const cmaNeed = nextItems.reduce((a, m) => a + Number(m.cma_mb || 0), 0) + nextItems.length * 5.6;
+  const vocabNeed = nextItems.reduce((a, m) => a + Number(m.vocab_warm_mb || 0), 0);
+  const msgs = [];
+  if (cmaNeed > cmaTotal - 16.0) {
+    msgs.push(`• 预计物理 CMA 占用将达 ${cmaNeed.toFixed(1)} MB（超 1600 MB 上限，可能触发 LRU 挤出已有模型或层回退 CPU）`);
+  }
+  if (vocabNeed > vBudget) {
+    msgs.push(`• 预计词表 RAM 占用将达 ${vocabNeed.toFixed(1)} MB（超 ${vBudget.toFixed(1)} MB 预算，切模将触发重读 SD 卡 20~30s）`);
+  }
+  if (msgs.length === 0) return true;
+  return window.confirm(`载入 ${targetFilename} 将产生以下资源提示：\n\n${msgs.join("\n")}\n\n是否仍继续载入？`);
+}
+
+async function cfgLoadOne(filename, setActive = true) {
+  if (!_confirmProjectedLoad(filename)) return;
+  const st = document.getElementById("cfg-op-status");
+  if (st) st.textContent = `⏳ 正在载入 ${filename} 到 CMA（请稍候）...`;
+  try {
+    const r = await fetch("/api/models/load", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({model: filename, set_active: !!setActive})
+    });
+    const j = await r.json();
+    if (!j.ok) {
+      if (st) st.textContent = `❌ 载入失败: ${j.error}`;
+      alert("载入失败: " + j.error);
+    } else {
+      if (st) st.textContent = `✅ 已载入 ${filename}。`;
+      if (j.health) {
+        syncSceneModelSelectors(j.health);
+        if (j.health.model) currentServerModelFile = j.health.model;
+        updateDuelModelHint(j.health.resident_models || []);
+      }
+      if (j.config) { cfgSnapshot = j.config; cfgSelectedSet = new Set((j.config.models || []).filter(m => m.resident_in_cma).map(m => m.filename)); renderCfgTable(); }
+      else refreshModelConfig();
+      refreshModels();
+    }
+  } catch (e) {
+    if (st) st.textContent = `❌ 请求异常: ${e}`;
+  }
+}
+
+async function cfgActivateOne(key) {
+  await switchModel(key);
+  refreshModelConfig();
+}
+
+async function cfgUnloadOne(filename, displayName) {
+  if (cfgSnapshot) {
+    const resCount = (cfgSnapshot.models || []).filter(m => m.resident_in_cma).length;
+    if (resCount <= 1 && !window.confirm(`当前仅剩最后 1 个常驻模型 (${displayName})，卸载后推理接口将暂不可用直到重新载入。确定卸载？`)) {
+      return;
+    }
+  }
+  const st = document.getElementById("cfg-op-status");
+  if (st) st.textContent = `⏳ 正在从 CMA 卸载 ${filename} 并释放页缓存...`;
+  try {
+    const r = await fetch("/api/models/unload", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({model: filename})
+    });
+    const j = await r.json();
+    if (!j.ok) {
+      if (st) st.textContent = `❌ 卸载失败: ${j.error}`;
+      alert("卸载失败: " + j.error);
+    } else {
+      if (st) st.textContent = `✅ 已卸载 ${j.unloaded}（释放 ${j.freed_cma_mb} MB CMA 与对应词表 RAM）。`;
+      if (j.health) {
+        syncSceneModelSelectors(j.health);
+        currentServerModelFile = j.health.model || "";
+        updateDuelModelHint(j.health.resident_models || []);
+      }
+      if (j.config) { cfgSnapshot = j.config; cfgSelectedSet = new Set((j.config.models || []).filter(m => m.resident_in_cma).map(m => m.filename)); renderCfgTable(); }
+      else refreshModelConfig();
+      refreshModels();
+    }
+  } catch (e) {
+    if (st) st.textContent = `❌ 卸载异常: ${e}`;
+  }
+}
+
+async function applyModelConfig(resetFactory = false) {
+  const modelsList = [...cfgSelectedSet];
+  if (!resetFactory && modelsList.length === 0) {
+    alert("请至少勾选 1 个模型");
+    return;
+  }
+  const primary = (document.getElementById("cfg-primary-select") || {}).value || "";
+  const saveBoot = !!(document.getElementById("cfg-save-boot") || {}).checked;
+  const btnApply = document.getElementById("btn-cfg-apply");
+  const btnReset = document.getElementById("btn-cfg-reset");
+  const st = document.getElementById("cfg-op-status");
+  if (btnApply) btnApply.disabled = true;
+  if (btnReset) btnReset.disabled = true;
+  if (st) st.textContent = resetFactory ? "⏳ 正在恢复出厂默认 3 模型驻留..." : "⏳ 正在同步卸载未选模型并载入所选模型（耗时数秒至数十秒）...";
+  try {
+    const r = await fetch("/api/models/apply", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        models: modelsList,
+        primary,
+        save_boot_default: saveBoot,
+        reset_factory_default: !!resetFactory,
+      })
+    });
+    const j = await r.json();
+    if (!j.ok) {
+      if (st) st.textContent = `❌ 应用失败: ${j.error}`;
+      alert("应用配置失败: " + j.error);
+    } else {
+      if (j.health) {
+        syncSceneModelSelectors(j.health);
+        currentServerModelFile = j.health.model || "";
+        updateDuelModelHint(j.health.resident_models || []);
+      }
+      if (j.config) {
+        cfgSnapshot = j.config;
+        cfgSelectedSet = new Set((j.config.models || []).filter(m => m.resident_in_cma).map(m => m.filename));
+        const bootBadge = document.getElementById("cfg-boot-badge");
+        if (bootBadge) {
+          bootBadge.className = j.config.custom_boot_saved ? "badge cyan" : "badge green";
+          bootBadge.textContent = j.config.custom_boot_saved
+            ? `开机默认: 自定义 ${(j.config.boot_default_files || []).length} 模型`
+            : `开机默认: 出厂 3 模型 (Bonsai + Qwen3 + Embed)`;
+        }
+        renderCfgTable();
+      }
+      if (st) st.textContent = resetFactory ? "✅ 已恢复出厂默认 3 模型常驻配置！" : "✅ 模型组合已实时生效！";
+      refreshModels();
+    }
+  } catch (e) {
+    if (st) st.textContent = `❌ 应用异常: ${e}`;
+  } finally {
+    if (btnApply) btnApply.disabled = false;
+    if (btnReset) btnReset.disabled = false;
+  }
+}
+
+populateSnippets();
+renderMicBars(Array(24).fill(0.05));
+selectPpa("unified_int4", document.querySelector("#ppa-tabs button"));
+updateDuelModelHint();
+refreshDualSideHeaders();
+fetch("/api/telemetry").then(r => r.json()).then(applySnapshot).catch(() => {});
+connectSSE();
+refreshHalDiag();
+refreshModels();
+document.getElementById("duel-prompt").addEventListener("keydown", ev => {
+  if (ev.key === "Enter") {
+    ev.preventDefault();
+    startDuel("npu_only");
+  }
+});
+</script>
+</body>
+</html>

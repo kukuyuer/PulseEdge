@@ -1,0 +1,74 @@
+# PulseEdge Evaluation Kit — Split License
+
+Copyright (c) 2026 PulseEdge Project. All rights reserved.
+Commercial Licensing & Inquiries: jeremmymacaullay@sohu.com
+
+This repository adopts a **three-tier split licensing model** to clearly separate open integration materials, proprietary hardware/accelerator deliverables, and third-party components.
+
+本仓库采用**三层分层许可模式**，分别约束公开集成代码/文档、闭源硬件比特流/核心二进制以及第三方组件。
+
+---
+
+## Part 1: Open-Source Integration Scripts, Public Headers, Wrappers & Documentation (`BSD-3-Clause`)
+
+### Covered Paths (适用范围)
+- `.gitignore`
+- `LICENSE`
+- `THIRD_PARTY_NOTICES.md`
+- `README.md`, `README_EN.md`
+- `deploy_to_kv260.sh`
+- `docs/`
+- `firmware/FIRMWARE_INFO.txt`
+- `models/MODELS_README.txt`
+- `v37_software_v2.3.0_arm64/docs/`
+- `v37_software_v2.3.0_arm64/include/*.h`
+- `v37_software_v2.3.0_arm64/ort_ep/python/`
+- `v37_software_v2.3.0_arm64/edge_studio/*.py`, `v37_software_v2.3.0_arm64/edge_studio/*.sh`, `v37_software_v2.3.0_arm64/edge_studio/*.md`
+- `v37_software_v2.3.0_arm64/edge_studio/web/`
+- `v37_software_v2.3.0_arm64/tools/`
+
+### Verbatim License Text (`SPDX-License-Identifier: BSD-3-Clause`)
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+### Scope & Hardware Patent Exclusion (范围与硬件专利排除说明)
+The `BSD-3-Clause` license above applies **solely** to the source code, header declarations, scripts, and documentation files expressly listed in Part 1. Nothing in Part 1 grants, by implication, estoppel, or otherwise, any copyright or patent license to any underlying FPGA RTL design, hardware microarchitecture, memory-layout/compression format, bitstream (`*.bit.bin`), device tree overlay (`*.dtbo`), or precompiled accelerator binary/library governed by Part 2. Neither the **PulseEdge** name nor contributor trademarks may be used to endorse or promote derivative products without prior written permission.
+
+---
+
+## Part 2: Proprietary FPGA Bitstreams, Core Binaries, Media & Catch-All Deliverables (`Evaluation-Only EULA`)
+
+### Covered Paths (适用范围)
+- `firmware/*.bit.bin`, `firmware/*.dtbo`, `firmware/shell.json`
+- `v37_software_v2.3.0_arm64/bin/*`
+- `v37_software_v2.3.0_arm64/lib/libv37_hal.so*`
+- `v37_software_v2.3.0_arm64/lib/libv37_ort_ep.so`
+- `v37_software_v2.3.0_arm64/lib/libggml-v37.so`
+- `v37_software_v2.3.0_arm64/edge_studio/media/*`
+- `KIT_MANIFEST.sha256`, `v37_software_v2.3.0_arm64/RELEASE_MANIFEST.sha256`, `v37_software_v2.3.0_arm64/SOFTWARE_MANIFEST.json`, `v37_software_v2.3.0_arm64/VERSION`
+- **Catch-All**: All other deliverables, binaries, firmware artifacts, or asset files in this repository or distribution archive not expressly governed by Part 1 or Part 3.
+
+### Terms (商业评估许可条款)
+1. **Permitted Use (允许用途)**: Subject to strict compliance with these terms, the PulseEdge Project ("Rights Holder") grants you a limited, non-exclusive, non-transferable, non-sublicensable, revocable license to download, install, and execute the deliverables in Part 2 **solely for internal, non-commercial technical evaluation, benchmarking, and prototyping** on supported evaluation hardware (such as AMD Kria KV260).
+2. **Restrictions (限制条款)**: You may **NOT**, and may not permit any third party to:
+   - Reverse engineer, decompile, disassemble, extract netlists, reconstruct RTL/microarchitecture, or attempt to discover the internal workings of any bitstream, firmware, binary, or `.v37p` execution engine;
+   - Bypass, disable, strip, forge, or tamper with any hardware fingerprint check or license validation mechanism (`*.lic`);
+   - Deploy Part 2 deliverables into commercial production, offer them as a hosted commercial service, sell, lease, sublicense, or redistribute them as standalone artifacts or embedded within any commercial product without a separate executed commercial license agreement.
+3. **Commercial Licensing (商业量产授权)**: Production deployment, volume licensing, custom FPGA/ASIC target porting, or commercial OEM integration requires a separate written commercial agreement with the Rights Holder (contact: **jeremmymacaullay@sohu.com**).
+4. **Disclaimer of Warranty & Limitation of Liability (免责与责任限制)**: PART 2 DELIVERABLES ARE PROVIDED **"AS IS"**, WITHOUT WARRANTY OF ANY KIND, EXPRESS, IMPLIED, OR STATUTORY, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, OR NON-INFRINGEMENT. IN NO EVENT SHALL THE RIGHTS HOLDER BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES ARISING FROM EVALUATION USE.
+
+第 2 部分交付物及未在 Part 1 / Part 3 明示列出的其余组件仅限在支持硬件（如 AMD Kria KV260）上用于**内部非商业技术评估、基准测试与原型验证**；严禁逆向工程、反编译、提取网表、绕过授权校验，以及未经书面商业授权的量产部署或二次分发。商业量产、多板卡/国产器件移植或 IP 授权请联系：**jeremmymacaullay@sohu.com**。
+
+---
+
+## Part 3: Third-Party Open-Source Components & Upstream Model Weights
+
+Bundled third-party open-source shared libraries, statically compiled header-only libraries inside `bin/v37_server`, FPGA device runtime conditions, and externally hosted `.v37p` model weight conversions remain governed by their respective upstream licenses and mandatory notices. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full license texts and attribution details.

@@ -1,0 +1,5 @@
+TARGET=AMD Kria KV260 (xck26)
+PROFILE=4dma_4x64pe_unified_int4 (6-Port 1:1 Direct DMA + High-Mem 40-bit udmabuf)
+BITSTREAM=v37_kv260.bit.bin
+DTBO=v37_kv260.dtbo
+INSTALL_TARGET_DIR=/lib/firmware/xilinx/v37_kv260

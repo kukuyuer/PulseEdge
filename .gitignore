@@ -1,0 +1,12 @@
+# Large binary model weights (hosted separately, e.g. Release assets / Hugging Face / ModelScope)
+*.v37p
+models/MODELS_SHA256.txt
+
+# Packaged archives and board licenses
+*.tar.gz
+*.lic
+
+# OS / Python temporary files
+.DS_Store
+__pycache__/
+*.py[cod]
