@@ -6,9 +6,18 @@
 >
 > 当前已完成实体板卡全栈验证的平台为 **AMD Kria KV260**（提供即拆即用评估交付包）；底层计算核心与存储架构支持向大容量 **AMD ZynqMP（`XCZU7EV` / `XCZU9EG`）** 及 **国产 FPGA（紫光同创 / 复旦微）** 平滑扩展。
 
-![PulseEdge NPU vs ARM CPU 同屏实测](docs/assets/demo_npu_vs_cpu.png)
+![PulseEdge NPU vs ARM CPU 实时同屏对决](docs/assets/pulseedge_npu_vs_cpu_live.gif)
 
-*图 1：KV260 实板 Edge Studio 同屏对决实测（`Falcon3-1B`）—— 相对同板纯 4 核 ARM CPU 实现 **`40.5×` 解码加速比** 与 **`29.6×` 能效比提升**（`4.44` vs `0.15 tok/J`），期间实测整板功耗 **`6.3 W`**，硬件中断峰值 **`2639.6 /s`** vs 纯 CPU **`0 /s`**。*
+*图 1：KV260 实板 Edge Studio 实时录屏对决（`Qwen3-0.6B INT4`）—— FPGA NPU **3.4 秒完成 64 词输出**（解码 **`30.41 词/s`**、整板功耗 **`6.57 W`**、能效 **`4.63 tok/J`**、硬件中断峰值 **`5579.6 /s`**），而同板纯 4 核 ARM CPU 运行 `18.7 s` 仍卡在输入预填充（`0.29 词/s`、`0 /s` 中断），实测锁定 **`104.9×` 解码加速比**与 **`66.1×` 能效比提升**。*
+
+<details>
+<summary>查看 `Falcon3-1B`（1.58-bit 三值）同屏完整对照实测截图（`40.5×` 加速比 / `6.3 W`）</summary>
+
+![PulseEdge NPU vs ARM CPU Falcon3-1B 同屏实测](docs/assets/demo_npu_vs_cpu.png)
+
+*静态全量对决对照（`Falcon3-1B`）—— 相对同板纯 4 核 ARM CPU 实现 **`40.5×` 解码加速比** 与 **`29.6×` 能效比提升**（`4.44` vs `0.15 tok/J`），期间实测整板功耗 **`6.3 W`**，硬件中断峰值 **`2639.6 /s`** vs 纯 CPU **`0 /s`**。*
+
+</details>
 
 ---
 
@@ -58,9 +67,20 @@ flowchart LR
 - **多通道 DMA 线性扩展实测**：`BitNet-2B` 从 `1 → 2 → 4 DMA` 实测解码吞吐为 **`6.79 → 15.65 → 25.58 TPS`**。
 - **吞吐口径与纯 CPU 对照说明**：非流式（`stream: false`）总耗时会把 Prompt Prefill 首字延迟（TTFT 约 `550 ~ 990 ms`）计入分母；评估纯解码吞吐请开启 `"stream": true` 或查看 CLI 日志 `Decode TPS`。支持通过环境变量 `DISABLE_V37=1` 一键关闭 NPU 加速，复现同板 4 核 ARM Cortex-A53 消融对照（命令见 [docs/API_USAGE.md](docs/API_USAGE.md) 第 4 节）。
 
+![PulseEdge KV260 实板推理性能、DMA 线性扩展与芯片余量全景](docs/assets/benchmark_overview_1400x820.png)
+
+![PulseEdge 一芯双脑异构并发与实时硬件示波器实录](docs/assets/pulseedge_dual_model_scope_live.gif)
+
+*图 2：“一芯双脑”异构双模型并发与 4Hz 实时硬件示波器录屏 —— `Bonsai-1.7B`（2-bit 三值，`17.44 词/s`）与 `Qwen3-0.6B`（4-bit INT4，`13.84 词/s`）同驻 1600 MB CMA 池并发推理，合并吞吐 **`25.98 词/s`**，Token 级微码热切 **`130 次 (<5μs)`**、**`0 MB`** 权重重载，并发整板功耗 **`6.74 W`**、绿色中断脉冲峰值 **`4270 /s`**。*
+
+<details>
+<summary>查看 `Falcon3-1B + Qwen3-0.6B` 双模型并发实测截图（`27.82 词/s` / `6.27 W`）</summary>
+
 ![PulseEdge 一芯双脑双模型同屏并发推理实测](docs/assets/demo_dual_model_concurrency.jpg)
 
-*图 2：“一芯双脑”异构双模型同屏并发实测 —— `Falcon3-1B (1.58-bit 三值)` 与 `Qwen3-0.6B (4-bit INT4)` 驻留同一 CMA 池并发推理，合并吞吐 **`27.82 词/s`**，Token 级微码热切 **`222 次 (<5μs)`**、**`0 MB`** 权重重载，并发整板功耗 **`6.27 W`**、中断峰值 **`3288 /s`**。*
+*双模型并发对照（`Falcon3-1B 1.58-bit 三值` + `Qwen3-0.6B 4-bit INT4`）—— 合并吞吐 **`27.82 词/s`**，Token 级微码热切 **`222 次 (<5μs)`**、**`0 MB`** 权重重载，并发整板功耗 **`6.27 W`**、中断峰值 **`3288 /s`**。*
+
+</details>
 
 ---
 

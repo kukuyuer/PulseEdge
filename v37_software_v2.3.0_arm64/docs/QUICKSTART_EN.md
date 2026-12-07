@@ -6,9 +6,18 @@
 >
 > Full-stack physical hardware validation is completed on **AMD Kria KV260** (with an out-of-the-box evaluation kit provided here). The underlying compute core and memory architecture scale seamlessly to larger **AMD ZynqMP (`XCZU7EV` / `XCZU9EG`)** devices and domestic FPGAs (**Pango Micro `PG2T390H`** / **Fudan Micro `FMQL100TAI`**).
 
-![PulseEdge NPU vs ARM CPU Live Comparison](docs/assets/demo_npu_vs_cpu.png)
+![PulseEdge NPU vs ARM CPU Live Comparison](docs/assets/pulseedge_npu_vs_cpu_live.gif)
 
-*Figure 1: Live KV260 Edge Studio comparison (`Falcon3-1B`) — **`40.5×` decode speedup** and **`29.6×` energy-efficiency gain** (`4.44` vs `0.15 tok/J`) over the onboard quad-core ARM CPU, measured at **`6.3 W`** total board power with **`2639.6 /s`** peak DMA interrupts vs **`0 /s`** on CPU.*
+*Figure 1: Live KV260 Edge Studio screen capture (`Qwen3-0.6B INT4`) — FPGA NPU finishes 64 tokens in **3.4 s** (**`30.41 tok/s`**, **`6.57 W`**, **`4.63 tok/J`**, **`5579.6 /s`** peak DMA IRQs), while the onboard quad-core ARM CPU is still stuck in prompt prefill after `18.7 s` (`0.29 tok/s`, `0 /s` IRQs), locking **`104.9×` decode speedup** and **`66.1×` energy-efficiency gain**.*
+
+<details>
+<summary>View `Falcon3-1B` (1.58-bit Ternary) side-by-side comparison screenshot (`40.5×` speedup @ `6.3 W`)</summary>
+
+![PulseEdge NPU vs ARM CPU Falcon3-1B Live Comparison](docs/assets/demo_npu_vs_cpu.png)
+
+*Full run comparison (`Falcon3-1B`) — **`40.5×` decode speedup** and **`29.6×` energy-efficiency gain** (`4.44` vs `0.15 tok/J`) over the onboard quad-core ARM CPU, measured at **`6.3 W`** total board power with **`2639.6 /s`** peak DMA interrupts vs **`0 /s`** on CPU.*
+
+</details>
 
 ---
 
@@ -58,9 +67,20 @@ flowchart LR
 - **Multi-Channel DMA Scaling**: `BitNet-2B` scales linearly across `1 → 2 → 4` DMA channels from **`6.79 → 15.65 → 25.58 TPS`**.
 - **Throughput Reporting & CPU Ablation**: Non-streaming calls (`stream: false`) include prompt prefill TTFT (`~550 ~ 990 ms`) in end-to-end latency. Measure pure decode throughput using `"stream": true` or `Decode TPS` in CLI logs. Set `DISABLE_V37=1` to disable FPGA acceleration and reproduce onboard 4-core ARM Cortex-A53 ablation baselines (see Section 4 of [docs/API_USAGE.md](docs/API_USAGE.md)).
 
+![PulseEdge KV260 Benchmark, DMA Scaling & Vivado PPA Overview](docs/assets/benchmark_overview_1400x820.png)
+
+![PulseEdge Dual-Model Concurrency & Live Hardware Oscilloscope](docs/assets/pulseedge_dual_model_scope_live.gif)
+
+*Figure 2: Heterogeneous dual-model concurrency + live 4Hz hardware oscilloscope capture on KV260 — `Bonsai-1.7B` (2-bit Ternary, `17.44 tok/s`) and `Qwen3-0.6B` (4-bit INT4, `13.84 tok/s`) co-resident in the 1600 MB CMA pool deliver **`25.98 tok/s`** combined with **`130` token-level microcode switches (`<5μs`)**, **`0 MB`** weight reload, **`6.74 W`** board power, and **`4270 /s`** peak green IRQ bursts.*
+
+<details>
+<summary>View `Falcon3-1B + Qwen3-0.6B` dual-model concurrency screenshot (`27.82 tok/s` / `6.27 W`)</summary>
+
 ![PulseEdge Dual-Model Concurrent Inference](docs/assets/demo_dual_model_concurrency.jpg)
 
-*Figure 2: Heterogeneous dual-model concurrent execution on a single KV260 FPGA — `Falcon3-1B (1.58-bit Ternary)` and `Qwen3-0.6B (4-bit INT4)` resident in the shared CMA pool deliver **`27.82 tok/s`** combined with **`222` token-level microcode switches (`<5μs`)**, **`0 MB`** weight reload, **`6.27 W`** board power, and **`3288 /s`** peak DMA IRQs.*
+*Dual-model concurrency capture (`Falcon3-1B 1.58-bit Ternary` + `Qwen3-0.6B 4-bit INT4`) — **`27.82 tok/s`** combined with **`222` token-level microcode switches (`<5μs`)**, **`0 MB`** weight reload, **`6.27 W`** board power, and **`3288 /s`** peak DMA IRQs.*
+
+</details>
 
 ---
 
